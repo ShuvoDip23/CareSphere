@@ -80,9 +80,30 @@ function panelMarkup(doctor) {
 
     <p class="notice" style="margin-top: var(--space-4)">
       ${icon("info")}
-      <span>Your slot is held as soon as you book. Online payment arrives in the
-      next milestone — until then settle the fee at the hospital.</span>
+      <span>Your slot is held as soon as you book. You can pay straight away or
+      later from your appointments — the booking is confirmed once payment
+      clears.</span>
     </p>`;
+}
+
+/* The same call appointments.js makes. Leaving the site is the point:
+   SSLCommerz hosts the card form, so no card details ever reach CareSphere. */
+async function openPayment(appointmentId, button) {
+  button.disabled = true;
+  const original = button.textContent;
+  button.textContent = "Opening\u2026";
+
+  try {
+    const session = await postJson(
+      `/payments/appointments/${encodeURIComponent(appointmentId)}/session`,
+      {}
+    );
+    window.location.href = session.gateway_url;
+  } catch (error) {
+    toast(error.message, "error");
+    button.disabled = false;
+    button.textContent = original;
+  }
 }
 
 function confirmationMarkup(appointment) {
@@ -100,8 +121,20 @@ function confirmationMarkup(appointment) {
       <p class="text-soft" style="font-size: var(--text-sm)">
         with ${escapeHtml(appointment.doctor?.name || "your doctor")}
       </p>
-      <a class="btn btn-primary btn-block" href="appointments.html"
-         style="margin-top: var(--space-4)">View my appointments</a>
+
+      ${
+        appointment.can_pay
+          ? `<button class="btn btn-primary btn-block btn-lg" type="button" id="payNow"
+                     style="margin-top: var(--space-4)"
+                     data-appointment="${appointment.id}">Pay ${formatFee(
+                       appointment.fee
+                     )} now</button>
+             <a class="btn btn-ghost btn-block btn-sm" href="appointments.html"
+                style="margin-top: var(--space-2)">Pay later from my appointments</a>`
+          : `<a class="btn btn-primary btn-block" href="appointments.html"
+                style="margin-top: var(--space-4)">View my appointments</a>`
+      }
+
       <button class="btn btn-ghost btn-block btn-sm" type="button" id="bookAnother"
               style="margin-top: var(--space-2)">Book another time</button>
     </div>`;
@@ -180,6 +213,9 @@ export function mountBooking(root, doctor, { onSignedOut }) {
       root
         .querySelector("#bookAnother")
         ?.addEventListener("click", () => mountBooking(root, doctor, { onSignedOut }));
+
+      const payNow = root.querySelector("#payNow");
+      payNow?.addEventListener("click", () => openPayment(payNow.dataset.appointment, payNow));
       toast("Appointment booked.", "success");
       return;
     } catch (error) {
