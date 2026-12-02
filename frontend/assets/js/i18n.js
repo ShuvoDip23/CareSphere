@@ -24,10 +24,45 @@ export function currentLanguage() {
   }
 }
 
-/** Bangla for `key` when Bangla is on, and `english` in every other case. */
-export function t(key, english) {
+const BENGALI_DIGITS = [
+  "\u09e6",
+  "\u09e7",
+  "\u09e8",
+  "\u09e9",
+  "\u09ea",
+  "\u09eb",
+  "\u09ec",
+  "\u09ed",
+  "\u09ee",
+  "\u09ef",
+];
+
+/* Latin digits read as half-translated inside Bangla text. This rewrites the
+   characters rather than reformatting, so an already-formatted string survives
+   intact: "\u09f31,500" becomes "\u09f3\u09e7,\u09eb\u09e6\u09e6" with its currency mark and comma in place. */
+export function localizeNumber(value) {
+  const text = String(value);
+  if (currentLanguage() !== "bn") return text;
+  return text.replace(/[0-9]/g, (digit) => BENGALI_DIGITS[Number(digit)]);
+}
+
+/** Bangla for `key` when Bangla is on, and `english` in every other case.
+ *
+ * `vars` fills {name} placeholders, and every value goes through
+ * localizeNumber on the way in. Counts are given as separate singular and
+ * plural KEYS rather than built with a ternary, because "doctor"/"doctors"
+ * has no equivalent in Bengali - the noun does not change - and a language
+ * that pluralises differently cannot be served by splicing an "s". */
+export function t(key, english, vars) {
   const dictionary = DICTIONARIES[currentLanguage()];
-  return (dictionary && dictionary[key]) || english;
+  let text = (dictionary && dictionary[key]) || english;
+
+  if (vars) {
+    for (const [name, value] of Object.entries(vars)) {
+      text = text.split(`{${name}}`).join(localizeNumber(value));
+    }
+  }
+  return text;
 }
 
 let fontRequested = false;
@@ -59,6 +94,17 @@ export function applyLanguage() {
       element.dataset.i18nEn = element.textContent.trim();
     }
     element.textContent = t(element.getAttribute("data-i18n"), element.dataset.i18nEn);
+  }
+
+  /* Placeholders are an attribute, not text, so they need their own pass. */
+  for (const element of document.querySelectorAll("[data-i18n-placeholder]")) {
+    if (!element.dataset.i18nPlaceholderEn) {
+      element.dataset.i18nPlaceholderEn = element.getAttribute("placeholder") || "";
+    }
+    element.setAttribute(
+      "placeholder",
+      t(element.getAttribute("data-i18n-placeholder"), element.dataset.i18nPlaceholderEn)
+    );
   }
 }
 
