@@ -4,20 +4,48 @@
 import { apiFetch, getJson, escapeHtml } from "../api.js";
 import { icon } from "../icons.js";
 
-const LINKS = [
-  { href: "index.html", label: "Home" },
-  { href: "assistant.html", label: "Assistant" },
-  { href: "doctors.html", label: "Doctors" },
-  { href: "doctor-dashboard.html", label: "Practice", roles: ["doctor"] },
+/* Navigation is described as sections rather than a flat list, so the header
+   stays small as modules land. Each section also has an owner on the team,
+   which is why these groupings hold together: Consult is the core platform,
+   My Health is the prescription and medication work, Emergency is blood
+   donation and ambulance.
+
+   Home is not listed - the brand mark links there, which frees a slot. */
+
+const SECTIONS = [
   {
-    href: "appointments.html",
-    label: "Appointments",
-    roles: ["patient", "doctor", "provider", "admin"],
+    label: "Consult",
+    children: [
+      { href: "assistant.html", label: "Assistant" },
+      { href: "doctors.html", label: "Doctors" },
+      {
+        href: "appointments.html",
+        label: "Appointments",
+        roles: ["patient", "doctor", "provider", "admin"],
+      },
+    ],
   },
-  { href: "blood-donors.html", label: "Blood donors" },
-  { href: "ocr.html", label: "Prescription", roles: ["patient"] },
-  { href: "medications.html", label: "Medications", roles: ["patient"] },
-  { href: "notifications.html", label: "Notifications", roles: ["patient"] },
+  {
+    label: "My Health",
+    children: [
+      { href: "ocr.html", label: "Prescription", roles: ["patient"] },
+      { href: "medications.html", label: "Medications", roles: ["patient"] },
+      { href: "notifications.html", label: "Notifications", roles: ["patient"] },
+    ],
+  },
+  {
+    label: "Emergency",
+    children: [
+      { href: "blood-donors.html", label: "Blood donors" },
+      // ambulance.html joins here and the section starts showing a sub-nav.
+    ],
+  },
+];
+
+/* These belong to who you are, not to a topic, so they sit beside the
+   sections instead of being forced into one. */
+const STANDALONE = [
+  { href: "doctor-dashboard.html", label: "Practice", roles: ["doctor"] },
   { href: "admin.html", label: "Admin", roles: ["admin"] },
 ];
 
@@ -28,8 +56,36 @@ export function homeFor(user) {
   return "doctors.html";
 }
 
-function visibleLinks(user) {
-  return LINKS.filter((link) => !link.roles || link.roles.includes(user?.role));
+function allows(item, user) {
+  return !item.roles || item.roles.includes(user?.role);
+}
+
+/* A section earns its own heading only when more than one of its pages can
+   actually be reached. Exactly one reachable page renders as a plain link;
+   none disappears entirely.
+
+   That single rule covers two different situations without special-casing
+   either: a module nobody has built yet (Emergency holds only blood donors
+   until ambulance.html exists) and a role that can see none of a section's
+   pages (a doctor has no business in My Health, so it is not shown empty). */
+function navigationFor(user) {
+  const items = [];
+
+  for (const section of SECTIONS) {
+    const children = section.children.filter((child) => allows(child, user));
+    if (children.length === 0) continue;
+    if (children.length === 1) {
+      items.push({ ...children[0], children: [] });
+    } else {
+      items.push({ label: section.label, href: children[0].href, children });
+    }
+  }
+
+  for (const item of STANDALONE) {
+    if (allows(item, user)) items.push({ ...item, children: [] });
+  }
+
+  return items;
 }
 
 let cachedUser;
@@ -109,7 +165,8 @@ export async function renderChrome() {
           <ul class="nav-links" id="navLinkList"></ul>
           <div class="nav-actions" id="navActions"></div>
         </div>
-      </div>`;
+      </div>
+      <div class="nav-sub" id="navSub" hidden></div>`;
 
     const toggle = document.getElementById("navToggle");
     const links = document.getElementById("navDrawer");
@@ -145,15 +202,45 @@ export async function renderChrome() {
   const user = await loadCurrentUser();
 
   const linkList = document.getElementById("navLinkList");
+  const subRow = document.getElementById("navSub");
+
   if (linkList) {
-    linkList.innerHTML = visibleLinks(user)
-      .map(
-        (link) =>
-          `<li><a href="${link.href}"${
-            link.href === current ? ' aria-current="page"' : ""
-          }>${link.label}</a></li>`
-      )
+    const items = navigationFor(user);
+
+    /* The open section is the one holding the current page. Only the page
+       itself gets aria-current; the section heading is not a page, so it is
+       marked with a class instead of claiming to be one. */
+    const openSection = items.find((item) => item.children.some((child) => child.href === current));
+
+    linkList.innerHTML = items
+      .map((item) => {
+        let attrs = "";
+        if (item.children.length === 0 && item.href === current) {
+          attrs = ' aria-current="page"';
+        } else if (item === openSection) {
+          attrs = ' class="is-open"';
+        }
+        return `<li><a href="${item.href}"${attrs}>${item.label}</a></li>`;
+      })
       .join("");
+
+    if (subRow) {
+      subRow.hidden = !openSection;
+      subRow.innerHTML = openSection
+        ? `<div class="container">
+            <ul class="nav-sub-links">
+              ${openSection.children
+                .map(
+                  (child) =>
+                    `<li><a href="${child.href}"${
+                      child.href === current ? ' aria-current="page"' : ""
+                    }>${child.label}</a></li>`
+                )
+                .join("")}
+            </ul>
+          </div>`
+        : "";
+    }
   }
 
   const actions = document.getElementById("navActions");
