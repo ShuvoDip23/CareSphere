@@ -77,6 +77,13 @@
     color var(--fast);
 }
 
+/* The section holding the current page. Accent text, but no fill: the fill
+   belongs to the page itself. Placed above :hover deliberately - both
+   selectors are (0,2,1), so source order decides, and hover must win. */
+.nav-links a.is-open {
+  color: var(--accent);
+}
+
 .nav-links a:hover {
   background: var(--surface-alt);
   color: var(--text);
@@ -153,9 +160,59 @@
   border-radius: var(--radius-lg);
 }
 
+/* The second navigation level. A different ground tone and an underline
+   marker stop it reading as another row of the same thing. */
+.nav-sub {
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.nav-sub-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-sub-links::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-sub-links a {
+  display: block;
+  padding: var(--space-3) 0;
+  border-bottom: 2px solid transparent;
+  font-size: var(--text-sm);
+  font-weight: 550;
+  color: var(--text-soft);
+  white-space: nowrap;
+  transition:
+    color var(--fast),
+    border-color var(--fast);
+}
+
+.nav-sub-links a:hover {
+  color: var(--text);
+}
+
+.nav-sub-links a[aria-current="page"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
 @media (max-width: 860px) {
   .nav-toggle {
     display: grid;
+  }
+
+  /* The drawer is absolutely positioned at the header's own height, so it
+     overlays this row when open instead of pushing it down. */
+  .nav-sub-links {
+    gap: var(--space-4);
   }
 
   .nav-drawer {
