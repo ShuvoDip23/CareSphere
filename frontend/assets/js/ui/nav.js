@@ -30,7 +30,11 @@ const SECTIONS = [
     children: [
       { href: "ocr.html", label: "Prescription", roles: ["patient"] },
       { href: "medications.html", label: "Medications", roles: ["patient"] },
-      { href: "notifications.html", label: "Notifications", roles: ["patient"] },
+      {
+        href: "notifications.html",
+        label: "Notifications",
+        roles: ["patient", "doctor", "provider", "admin"],
+      },
     ],
   },
   {
@@ -129,14 +133,14 @@ function actionsMarkup(user) {
       <a class="btn btn-ghost btn-sm" href="login.html">Sign in</a>
       <a class="btn btn-primary btn-sm" href="register.html">Create account</a>`;
   }
+  /* The bell is shown to everyone signed in. Booking only requires a login,
+     so a doctor or an administrator can book, pay, and be sent the
+     confirmation - and until now had no way to reach it. The inbox itself is
+     scoped to the signed-in user by the API, which is the part that matters. */
   return `
-    ${
-      user.role === "patient"
-        ? `<a class="btn btn-ghost btn-sm" href="notifications.html" aria-label="Notifications">
+    <a class="btn btn-ghost btn-sm" href="notifications.html" aria-label="Notifications">
       ${icon("bell")} <span id="navNotificationCount" aria-live="polite"></span>
-    </a>`
-        : ""
-    }
+    </a>
     <span class="user-chip">
       <span class="avatar">${escapeHtml(initials(user.name))}</span>
       <span>${escapeHtml(user.name)}</span>
@@ -247,7 +251,7 @@ export async function renderChrome() {
   if (actions) {
     actions.innerHTML = actionsMarkup(user);
     document.getElementById("navLogout")?.addEventListener("click", logout);
-    if (user?.role === "patient") {
+    if (user) {
       getJson("/notifications")
         .then((data) => {
           const count = document.getElementById("navNotificationCount");
