@@ -148,6 +148,21 @@ function actionsMarkup(user) {
     <button class="btn btn-ghost btn-sm" type="button" id="navLogout">Sign out</button>`;
 }
 
+/* The theme control is rendered here rather than inside actionsMarkup,
+   because that returns early for a signed-out visitor and the theme is
+   everybody's. Only the glyph for the CURRENT theme is drawn, so no CSS is
+   needed to hide the other one. */
+function paintThemeButton() {
+  const button = document.getElementById("themeToggle");
+  if (!button || !window.CareSphereTheme) return;
+
+  const dark = window.CareSphereTheme.isDark();
+  const label = dark ? "Switch to the light theme" : "Switch to the dark theme";
+
+  button.innerHTML = `${icon(dark ? "moon" : "sun")}<span class="visually-hidden">${label}</span>`;
+  button.setAttribute("aria-label", label);
+}
+
 export async function renderChrome() {
   const header = document.getElementById("siteHeader");
   const footer = document.getElementById("siteFooter");
@@ -249,7 +264,22 @@ export async function renderChrome() {
 
   const actions = document.getElementById("navActions");
   if (actions) {
-    actions.innerHTML = actionsMarkup(user);
+    actions.innerHTML =
+      `<button class="btn btn-ghost btn-sm" type="button" id="themeToggle"></button>` +
+      actionsMarkup(user);
+
+    paintThemeButton();
+    document.getElementById("themeToggle")?.addEventListener("click", () => {
+      window.CareSphereTheme?.toggle();
+      paintThemeButton();
+    });
+
+    /* While nobody has picked a side, the OS decides - so the glyph has to
+       follow it changing underneath us. */
+    window
+      .matchMedia?.("(prefers-color-scheme: dark)")
+      .addEventListener("change", paintThemeButton);
+
     document.getElementById("navLogout")?.addEventListener("click", logout);
     if (user) {
       getJson("/notifications")
