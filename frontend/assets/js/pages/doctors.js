@@ -1,7 +1,7 @@
 import { getJson, escapeHtml, queryString, formatFee } from "../api.js";
 import { icon, stars } from "../icons.js";
 import { renderChrome } from "../ui/nav.js";
-import { localizeNumber, t } from "../i18n.js";
+import { localizeNumber, specialtyName, t } from "../i18n.js";
 import { toast } from "../ui/toast.js";
 
 const state = { q: "", specialty: "", sort: "rating", page: 1 };
@@ -53,9 +53,9 @@ function skeletonCards(count = 6) {
 }
 
 function card(doctor) {
-  // The specialty NAME comes from the database, so it stays as stored; only
-  // the fallback for a doctor with none is ours to translate.
-  const specialty = doctor.specialty?.name || t("doctors.specialistFallback", "Specialist");
+  const specialty = doctor.specialty
+    ? specialtyName(doctor.specialty)
+    : t("doctors.specialistFallback", "Specialist");
   return `
     <a class="doctor-card" href="doctor.html?id=${doctor.id}">
       <div class="doctor-card-head">
@@ -90,7 +90,10 @@ function card(doctor) {
 function renderChips() {
   const row = document.getElementById("chipRow");
   if (!row) return;
-  const all = [{ slug: "", name: t("doctors.allSpecialties", "All specialties") }, ...specialties];
+  const all = [
+    { slug: "", name: t("doctors.allSpecialties", "All specialties") },
+    ...specialties.map((item) => ({ ...item, name: specialtyName(item) })),
+  ];
   row.innerHTML = all
     .map(
       (item) =>
@@ -241,9 +244,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       specialties
         .map(
           (item) =>
-            `<option value="${escapeHtml(item.slug)}">${escapeHtml(item.name)} (${localizeNumber(
-              item.doctor_count
-            )})</option>`
+            `<option value="${escapeHtml(item.slug)}">${escapeHtml(
+              specialtyName(item)
+            )} (${localizeNumber(item.doctor_count)})</option>`
         )
         .join("");
     filter.value = state.specialty;

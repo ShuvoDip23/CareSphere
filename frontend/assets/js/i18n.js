@@ -46,6 +46,14 @@ export function localizeNumber(value) {
   return text.replace(/[0-9]/g, (digit) => BENGALI_DIGITS[Number(digit)]);
 }
 
+/* The locale for Intl / toLocaleDateString, taken from the language BUTTON
+   rather than the browser. Passing undefined means "the browser's own", which
+   would give someone on an English Windows install English weekday names in
+   the middle of an otherwise Bangla page. */
+export function locale() {
+  return currentLanguage() === "bn" ? "bn-BD" : undefined;
+}
+
 /** Bangla for `key` when Bangla is on, and `english` in every other case.
  *
  * `vars` fills {name} placeholders, and every value goes through
@@ -63,6 +71,16 @@ export function t(key, english, vars) {
     }
   }
   return text;
+}
+
+/* A specialty as the patient should read it. The English name stored in the
+   database is the fallback, so an unmapped specialty degrades rather than
+   disappearing. Takes either a {slug, name} object or a bare slug. */
+export function specialtyName(specialty, fallback) {
+  if (!specialty) return fallback || "";
+  const slug = typeof specialty === "string" ? specialty : specialty.slug;
+  const english = typeof specialty === "string" ? fallback : specialty.name;
+  return t(`specialty.${slug}`, english || fallback || "");
 }
 
 let fontRequested = false;

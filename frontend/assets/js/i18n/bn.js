@@ -87,6 +87,73 @@ export const bn = {
   "doctors.errorBody":
     "\u09b8\u09be\u09b0\u09cd\u09ad\u09be\u09b0 \u099a\u09be\u09b2\u09c1 \u0986\u099b\u09c7 \u0995\u09bf \u09a8\u09be \u09a6\u09c7\u0996\u09c7 \u0986\u09ac\u09be\u09b0 \u099a\u09c7\u09b7\u09cd\u099f\u09be \u0995\u09b0\u09c1\u09a8\u0964",
 
+  // ---- specialty directory ----
+  // Keyed by SLUG, not by name: the slug is what the API filters on and it is
+  // stable, while the display name is editable. A specialty with no entry here
+  // falls back to its stored English name, so adding a seventh breaks nothing.
+  "specialty.cardiologist": "হৃদরোগ বিশেষজ্ঞ",
+  "specialty.dermatologist": "চর্মরোগ বিশেষজ্ঞ",
+  "specialty.ent-specialist": "নাক-কান-গলা বিশেষজ্ঞ",
+  "specialty.neurologist": "স্নায়ুরোগ বিশেষজ্ঞ",
+  "specialty.orthopedic": "অর্থোপেডিক বিশেষজ্ঞ",
+  "specialty.general-physician": "সাধারণ চিকিৎসক",
+
+  // ---- weekdays (mapped, not left to the browser locale) ----
+  "day.monday": "সোমবার",
+  "day.tuesday": "মঙ্গলবার",
+  "day.wednesday": "বুধবার",
+  "day.thursday": "বৃহস্পতিবার",
+  "day.friday": "শুক্রবার",
+  "day.saturday": "শনিবার",
+  "day.sunday": "রবিবার",
+
+  // ---- doctor profile ----
+  "doctor.breadcrumbDoctors": "ডাক্তার",
+  "doctor.breadcrumbProfile": "প্রোফাইল",
+  "doctor.notConsulting": "চেম্বার নেই",
+  "doctor.reviews": "({n}টি রিভিউ)",
+  "doctor.hospital": "হাসপাতাল",
+  "doctor.location": "এলাকা",
+  "doctor.experience": "অভিজ্ঞতা",
+  "doctor.years": "{n} বছর",
+  "doctor.notListed": "উল্লেখ নেই",
+  "doctor.contact": "যোগাযোগ",
+  "doctor.about": "পরিচিতি",
+  "doctor.weeklyHours": "সাপ্তাহিক চেম্বারের সময়",
+  "doctor.unavailableTitle": "ডাক্তারের প্রোফাইল পাওয়া যাচ্ছে না",
+  "doctor.backToDirectory": "তালিকায় ফিরুন",
+  "doctor.notFound": "এই প্রোফাইল হয়তো এখনো অনুমোদনের অপেক্ষায়, অথবা আর নেই।",
+
+  // ---- booking panel ----
+  "booking.fee": "পরামর্শ ফি",
+  "booking.chooseDate": "তারিখ বাছুন",
+  "booking.availableTimes": "খালি সময়",
+  "booking.pickDate": "খালি সময় দেখতে একটি তারিখ বাছুন।",
+  "booking.checking": "খালি আছে কি না দেখা হচ্ছে…",
+  "booking.noHours": "এই দিনে চেম্বার নেই।",
+  "booking.alreadyBooked": "আগেই বুক হয়ে গেছে",
+  "booking.timePassed": "এই সময় পেরিয়ে গেছে",
+  "booking.slotsOpen": "{total}টির মধ্যে {open}টি সময় খালি",
+  "booking.reason": "কী কারণে দেখাবেন",
+  "booking.reasonPlaceholder": "সংক্ষেপে আপনার উপসর্গ লিখুন",
+  "booking.reasonHint": "অ্যাপয়েন্টমেন্টের আগে ডাক্তার এটি দেখবেন।",
+  "booking.confirm": "বুকিং নিশ্চিত করুন",
+  "booking.notice":
+    "বুক করার সঙ্গে সঙ্গেই আপনার সময়টি ধরে রাখা হয়। এখনই পেমেন্ট করতে পারেন, অথবা পরে আপনার অ্যাপয়েন্টমেন্ট থেকে — পেমেন্ট সম্পন্ন হলেই বুকিং নিশ্চিত হবে।",
+  "booking.chooseTimeFirst": "আগে একটি সময় বাছুন।",
+  "booking.booking": "বুক করা হচ্ছে…",
+  "booking.booked": "অ্যাপয়েন্টমেন্ট বুক হয়েছে।",
+  "booking.opening": "খোলা হচ্ছে…",
+  "booking.slotHeld": "সময় ধরে রাখা হয়েছে",
+  "booking.withDoctor": "{name}-এর সঙ্গে",
+  "booking.yourDoctor": "আপনার ডাক্তার",
+  "booking.payNow": "এখনই {fee} পেমেন্ট করুন",
+  "booking.payLater": "পরে আমার অ্যাপয়েন্টমেন্ট থেকে পেমেন্ট করুন",
+  "booking.viewAppointments": "আমার অ্যাপয়েন্টমেন্ট দেখুন",
+  "booking.bookAnother": "অন্য সময় বুক করুন",
+  "booking.signInToSee": "খালি সময় দেখতে ও {name}-এর সঙ্গে বুক করতে সাইন ইন করুন।",
+  "booking.signInToBook": "বুক করতে সাইন ইন করুন",
+
   // ---- home page ----
   "home.h1": "সঠিক বিশেষজ্ঞ, অনুমান ছাড়াই।",
   "home.lede":

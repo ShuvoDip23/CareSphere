@@ -2,8 +2,20 @@ import { getJson, escapeHtml, formatTime } from "../api.js";
 import { icon, stars } from "../icons.js";
 import { mountBooking, mountSignInPrompt } from "../ui/booking.js";
 import { loadCurrentUser, renderChrome } from "../ui/nav.js";
+import { localizeNumber, specialtyName, t } from "../i18n.js";
 
-const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+/* Mapped rather than produced by toLocaleDateString: the browser would use
+   the operating system's locale, so someone on an English Windows install
+   would get English weekdays inside an otherwise Bangla page. */
+const DAYS = [
+  ["Monday", "day.monday"],
+  ["Tuesday", "day.tuesday"],
+  ["Wednesday", "day.wednesday"],
+  ["Thursday", "day.thursday"],
+  ["Friday", "day.friday"],
+  ["Saturday", "day.saturday"],
+  ["Sunday", "day.sunday"],
+];
 
 function scheduleRows(availability) {
   const byDay = new Map();
@@ -12,13 +24,21 @@ function scheduleRows(availability) {
     byDay.get(slot.day_of_week).push(slot);
   });
 
-  return DAYS.map((name, index) => {
+  return DAYS.map(([english, key], index) => {
+    const name = escapeHtml(t(key, english));
     const windows = byDay.get(index) || [];
     if (!windows.length) {
-      return `<div class="schedule-row is-off"><strong>${name}</strong><span>Not consulting</span></div>`;
+      return `<div class="schedule-row is-off"><strong>${name}</strong><span>${escapeHtml(
+        t("doctor.notConsulting", "Not consulting")
+      )}</span></div>`;
     }
     const text = windows
-      .map((slot) => `${formatTime(slot.start_time)} \u2013 ${formatTime(slot.end_time)}`)
+      .map(
+        (slot) =>
+          `${localizeNumber(formatTime(slot.start_time))} \u2013 ${localizeNumber(
+            formatTime(slot.end_time)
+          )}`
+      )
       .join(", ");
     return `<div class="schedule-row"><strong>${name}</strong><span>${escapeHtml(text)}</span></div>`;
   }).join("");
@@ -26,7 +46,9 @@ function scheduleRows(availability) {
 
 function render(doctor) {
   const root = document.getElementById("doctorDetail");
-  const specialty = doctor.specialty?.name || "Specialist";
+  const specialty = doctor.specialty
+    ? specialtyName(doctor.specialty)
+    : t("doctors.specialistFallback", "Specialist");
   document.title = `${doctor.name} — CareSphere`;
 
   root.innerHTML = `
@@ -39,8 +61,10 @@ function render(doctor) {
             <div class="cluster" style="gap:var(--space-2)">
               <span class="badge badge-accent">${escapeHtml(specialty)}</span>
               <span class="rating-inline">${stars(doctor.rating)}
-                <b>${doctor.rating.toFixed(1)}</b>
-                <span>(${doctor.review_count} reviews)</span>
+                <b>${localizeNumber(doctor.rating.toFixed(1))}</b>
+                <span>${escapeHtml(
+                  t("doctor.reviews", "({n} reviews)", { n: doctor.review_count })
+                )}</span>
               </span>
             </div>
             ${
@@ -54,26 +78,36 @@ function render(doctor) {
         </div>
 
         <dl class="fact-grid">
-          <div class="fact"><dt>Hospital</dt><dd>${escapeHtml(doctor.hospital)}</dd></div>
-          <div class="fact"><dt>Location</dt><dd>${escapeHtml(doctor.location)}</dd></div>
-          <div class="fact"><dt>Experience</dt><dd>${
-            doctor.experience_years > 0 ? `${doctor.experience_years} years` : "Not listed"
+          <div class="fact"><dt>${escapeHtml(
+            t("doctor.hospital", "Hospital")
+          )}</dt><dd>${escapeHtml(doctor.hospital)}</dd></div>
+          <div class="fact"><dt>${escapeHtml(
+            t("doctor.location", "Location")
+          )}</dt><dd>${escapeHtml(doctor.location)}</dd></div>
+          <div class="fact"><dt>${escapeHtml(t("doctor.experience", "Experience"))}</dt><dd>${
+            doctor.experience_years > 0
+              ? escapeHtml(t("doctor.years", "{n} years", { n: doctor.experience_years }))
+              : escapeHtml(t("doctor.notListed", "Not listed"))
           }</dd></div>
-          <div class="fact"><dt>Contact</dt><dd>${escapeHtml(doctor.phone)}</dd></div>
+          <div class="fact"><dt>${escapeHtml(
+            t("doctor.contact", "Contact")
+          )}</dt><dd>${localizeNumber(escapeHtml(doctor.phone))}</dd></div>
         </dl>
       </article>
 
       ${
         doctor.bio
           ? `<article class="card" style="margin-top:var(--space-5)">
-               <h2 style="font-size:var(--text-lg)">About</h2>
+               <h2 style="font-size:var(--text-lg)">${escapeHtml(t("doctor.about", "About"))}</h2>
                <p class="text-soft" style="margin:0">${escapeHtml(doctor.bio)}</p>
              </article>`
           : ""
       }
 
       <article class="card" style="margin-top:var(--space-5)">
-        <h2 style="font-size:var(--text-lg)">Weekly consulting hours</h2>
+        <h2 style="font-size:var(--text-lg)">${escapeHtml(
+          t("doctor.weeklyHours", "Weekly consulting hours")
+        )}</h2>
         <div class="schedule">${scheduleRows(doctor.availability || [])}</div>
       </article>
     </div>
@@ -85,10 +119,10 @@ function renderMissing(message) {
   document.getElementById("doctorDetail").innerHTML = `
     <div class="empty-state" style="grid-column:1/-1">
       ${icon("search")}
-      <h3>Doctor profile unavailable</h3>
+      <h3>${escapeHtml(t("doctor.unavailableTitle", "Doctor profile unavailable"))}</h3>
       <p>${escapeHtml(message)}</p>
       <a class="btn btn-secondary btn-sm" href="doctors.html" style="margin-top:var(--space-3)">
-        Back to directory
+        ${escapeHtml(t("doctor.backToDirectory", "Back to directory"))}
       </a>
     </div>`;
 }
@@ -118,7 +152,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   } catch (error) {
     renderMissing(
       error.status === 404
-        ? "This profile may still be awaiting approval, or it no longer exists."
+        ? t(
+            "doctor.notFound",
+            "This profile may still be awaiting approval, or it no longer exists."
+          )
         : error.message
     );
   }
