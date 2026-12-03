@@ -6,6 +6,7 @@
 import { getJson, postJson, escapeHtml, formatFee, formatTime } from "../api.js";
 import { icon } from "../icons.js";
 import { toast } from "./toast.js";
+import { locale, localizeNumber, t } from "../i18n.js";
 
 const HORIZON_DAYS = 60;
 
@@ -23,71 +24,117 @@ function dateBounds() {
 }
 
 function slotButton(slot) {
-  const label = formatTime(slot.time);
+  const label = localizeNumber(formatTime(slot.time));
   if (slot.is_available) {
     return `<button class="slot" type="button" data-time="${slot.time}">${label}</button>`;
   }
-  const why = slot.is_booked ? "Already booked" : "This time has passed";
+  const why = slot.is_booked
+    ? t("booking.alreadyBooked", "Already booked")
+    : t("booking.timePassed", "This time has passed");
   return `<button class="slot" type="button" disabled title="${why}" aria-label="${label} — ${why}">${label}</button>`;
 }
 
 function slotsMarkup(payload) {
   if (!payload.bookable || !payload.slots.length) {
+    /* payload.message comes from the API in English. Our own fallback is
+       translated; translating the server's sentences is a later step. */
     return `<p class="slot-empty">${escapeHtml(
-      payload.message || "No consulting hours on this day."
+      payload.message || t("booking.noHours", "No consulting hours on this day.")
     )}</p>`;
   }
   const open = payload.slots.filter((slot) => slot.is_available).length;
   return `
     <div class="slot-grid">${payload.slots.map(slotButton).join("")}</div>
-    <p class="slot-count">${open} of ${payload.slots.length} slots open</p>`;
+    <p class="slot-count">${escapeHtml(
+      t("booking.slotsOpen", "{open} of {total} slots open", {
+        open,
+        total: payload.slots.length,
+      })
+    )}</p>`;
 }
 
 function panelMarkup(doctor) {
   const { min, max } = dateBounds();
   return `
     <div class="booking-fee">
-      <span class="text-soft" style="font-size: var(--text-sm)">Consultation fee</span>
-      <b>${formatFee(doctor.fee)}</b>
+      <span class="text-soft" style="font-size: var(--text-sm)">${escapeHtml(
+        t("booking.fee", "Consultation fee")
+      )}</span>
+      <b>${localizeNumber(formatFee(doctor.fee))}</b>
     </div>
 
     <form id="bookingForm" novalidate>
       <div class="field">
-        <label for="bookingDate">Choose a date</label>
+        <label for="bookingDate">${escapeHtml(t("booking.chooseDate", "Choose a date"))}</label>
         <input class="input" type="date" id="bookingDate" min="${min}" max="${max}" required />
       </div>
 
       <div class="field">
-        <span class="field-label">Available times</span>
+        <span class="field-label">${escapeHtml(
+          t("booking.availableTimes", "Available times")
+        )}</span>
         <div id="slotArea" class="slot-area">
-          <p class="slot-empty">Pick a date to see open slots.</p>
+          <p class="slot-empty">${escapeHtml(
+            t("booking.pickDate", "Pick a date to see open slots.")
+          )}</p>
         </div>
       </div>
 
       <div class="field">
-        <label for="bookingReason">Reason for the visit</label>
+        <label for="bookingReason">${escapeHtml(
+          t("booking.reason", "Reason for the visit")
+        )}</label>
         <textarea class="input" id="bookingReason" rows="3" maxlength="500"
-                  placeholder="Describe your symptoms briefly" required></textarea>
-        <p class="field-hint">The doctor sees this before your appointment.</p>
+                  placeholder="${escapeHtml(
+                    t("booking.reasonPlaceholder", "Describe your symptoms briefly")
+                  )}" required></textarea>
+        <p class="field-hint">${escapeHtml(
+          t("booking.reasonHint", "The doctor sees this before your appointment.")
+        )}</p>
       </div>
 
       <p class="field-error" id="bookingError" hidden></p>
 
       <button class="btn btn-primary btn-block btn-lg" type="submit" id="bookingSubmit" disabled>
-        ${icon("calendar")} Confirm booking
+        ${icon("calendar")} ${escapeHtml(t("booking.confirm", "Confirm booking"))}
       </button>
     </form>
 
     <p class="notice" style="margin-top: var(--space-4)">
       ${icon("info")}
-      <span>Your slot is held as soon as you book. Online payment arrives in the
-      next milestone — until then settle the fee at the hospital.</span>
+      <span>${escapeHtml(
+        t(
+          "booking.notice",
+          "Your slot is held as soon as you book. You can pay straight away or " +
+            "later from your appointments \u2014 the booking is confirmed once payment clears."
+        )
+      )}</span>
     </p>`;
+}
+
+/* The same call appointments.js makes. Leaving the site is the point:
+   SSLCommerz hosts the card form, so no card details ever reach CareSphere. */
+async function openPayment(appointmentId, button) {
+  button.disabled = true;
+  const original = button.textContent;
+  button.textContent = t("booking.opening", "Opening\u2026");
+
+  try {
+    const session = await postJson(
+      `/payments/appointments/${encodeURIComponent(appointmentId)}/session`,
+      {}
+    );
+    window.location.href = session.gateway_url;
+  } catch (error) {
+    toast(error.message, "error");
+    button.disabled = false;
+    button.textContent = original;
+  }
 }
 
 function confirmationMarkup(appointment) {
   const when = new Date(appointment.scheduled_for);
-  const day = when.toLocaleDateString(undefined, {
+  const day = when.toLocaleDateString(locale(), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -95,15 +142,39 @@ function confirmationMarkup(appointment) {
   return `
     <div class="booking-done">
       <span class="booking-done-mark">${icon("check")}</span>
-      <h3>Slot held</h3>
-      <p><b>${escapeHtml(day)}</b> at <b>${formatTime(appointment.time)}</b></p>
+      <h3>${escapeHtml(t("booking.slotHeld", "Slot held"))}</h3>
+      <p><b>${escapeHtml(day)}</b> \u00b7 <b>${localizeNumber(formatTime(appointment.time))}</b></p>
       <p class="text-soft" style="font-size: var(--text-sm)">
-        with ${escapeHtml(appointment.doctor?.name || "your doctor")}
+        ${escapeHtml(
+          t("booking.withDoctor", "with {name}", {
+            name: appointment.doctor?.name || t("booking.yourDoctor", "your doctor"),
+          })
+        )}
       </p>
-      <a class="btn btn-primary btn-block" href="appointments.html"
-         style="margin-top: var(--space-4)">View my appointments</a>
+
+      ${
+        appointment.can_pay
+          ? `<button class="btn btn-primary btn-block btn-lg" type="button" id="payNow"
+                     style="margin-top: var(--space-4)"
+                     data-appointment="${appointment.id}">${escapeHtml(
+                       t("booking.payNow", "Pay {fee} now", {
+                         fee: localizeNumber(formatFee(appointment.fee)),
+                       })
+                     )}</button>
+             <a class="btn btn-ghost btn-block btn-sm" href="appointments.html"
+                style="margin-top: var(--space-2)">${escapeHtml(
+                  t("booking.payLater", "Pay later from my appointments")
+                )}</a>`
+          : `<a class="btn btn-primary btn-block" href="appointments.html"
+                style="margin-top: var(--space-4)">${escapeHtml(
+                  t("booking.viewAppointments", "View my appointments")
+                )}</a>`
+      }
+
       <button class="btn btn-ghost btn-block btn-sm" type="button" id="bookAnother"
-              style="margin-top: var(--space-2)">Book another time</button>
+              style="margin-top: var(--space-2)">${escapeHtml(
+                t("booking.bookAnother", "Book another time")
+              )}</button>
     </div>`;
 }
 
@@ -131,7 +202,9 @@ export function mountBooking(root, doctor, { onSignedOut }) {
   async function loadSlots(value) {
     selectedTime = null;
     refreshSubmit();
-    slotArea.innerHTML = `<p class="slot-empty">Checking availability…</p>`;
+    slotArea.innerHTML = `<p class="slot-empty">${escapeHtml(
+      t("booking.checking", "Checking availability\u2026")
+    )}</p>`;
 
     try {
       const payload = await getJson(
@@ -163,10 +236,10 @@ export function mountBooking(root, doctor, { onSignedOut }) {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!selectedTime) return showError("Choose a time first.");
+    if (!selectedTime) return showError(t("booking.chooseTimeFirst", "Choose a time first."));
 
     submit.disabled = true;
-    submit.textContent = "Booking…";
+    submit.textContent = t("booking.booking", "Booking\u2026");
     showError("");
 
     try {
@@ -180,7 +253,10 @@ export function mountBooking(root, doctor, { onSignedOut }) {
       root
         .querySelector("#bookAnother")
         ?.addEventListener("click", () => mountBooking(root, doctor, { onSignedOut }));
-      toast("Appointment booked.", "success");
+
+      const payNow = root.querySelector("#payNow");
+      payNow?.addEventListener("click", () => openPayment(payNow.dataset.appointment, payNow));
+      toast(t("booking.booked", "Appointment booked."), "success");
       return;
     } catch (error) {
       if (error.status === 401) return onSignedOut();
@@ -190,7 +266,7 @@ export function mountBooking(root, doctor, { onSignedOut }) {
       showError(error.message);
     }
 
-    submit.innerHTML = `${icon("calendar")} Confirm booking`;
+    submit.innerHTML = `${icon("calendar")} ${escapeHtml(t("booking.confirm", "Confirm booking"))}`;
     refreshSubmit();
   });
 }
@@ -199,13 +275,23 @@ export function mountSignInPrompt(root, doctor) {
   const next = encodeURIComponent(`doctor.html?id=${doctor.id}`);
   root.innerHTML = `
     <div class="booking-fee">
-      <span class="text-soft" style="font-size: var(--text-sm)">Consultation fee</span>
-      <b>${formatFee(doctor.fee)}</b>
+      <span class="text-soft" style="font-size: var(--text-sm)">${escapeHtml(
+        t("booking.fee", "Consultation fee")
+      )}</span>
+      <b>${localizeNumber(formatFee(doctor.fee))}</b>
     </div>
     <p class="text-soft" style="margin: 0 0 var(--space-4); font-size: var(--text-sm)">
-      Sign in to see open slots and book with ${escapeHtml(doctor.name)}.
+      ${escapeHtml(
+        t("booking.signInToSee", "Sign in to see open slots and book with {name}.", {
+          name: doctor.name,
+        })
+      )}
     </p>
-    <a class="btn btn-primary btn-block btn-lg" href="login.html?next=${next}">Sign in to book</a>
+    <a class="btn btn-primary btn-block btn-lg" href="login.html?next=${next}">${escapeHtml(
+      t("booking.signInToBook", "Sign in to book")
+    )}</a>
     <a class="btn btn-ghost btn-block btn-sm" href="register.html"
-       style="margin-top: var(--space-2)">Create an account</a>`;
+       style="margin-top: var(--space-2)">${escapeHtml(
+         t("nav.createAccount", "Create an account")
+       )}</a>`;
 }

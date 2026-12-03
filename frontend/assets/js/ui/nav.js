@@ -3,6 +3,7 @@
 
 import { apiFetch, getJson, escapeHtml } from "../api.js";
 import { icon } from "../icons.js";
+import { applyLanguage, currentLanguage, setLanguage, t } from "../i18n.js";
 
 /* Navigation is described as sections rather than a flat list, so the header
    stays small as modules land. Each section also has an owner on the team,
@@ -15,32 +16,42 @@ import { icon } from "../icons.js";
 const SECTIONS = [
   {
     label: "Consult",
+    key: "nav.consult",
     children: [
-      { href: "assistant.html", label: "Assistant" },
-      { href: "doctors.html", label: "Doctors" },
+      { href: "assistant.html", label: "Assistant", key: "nav.assistant" },
+      { href: "doctors.html", label: "Doctors", key: "nav.doctors" },
       {
         href: "appointments.html",
         label: "Appointments",
+        key: "nav.appointments",
         roles: ["patient", "doctor", "provider", "admin"],
       },
     ],
   },
   {
     label: "My Health",
+    key: "nav.myHealth",
     children: [
-      { href: "ocr.html", label: "Prescription", roles: ["patient"] },
-      { href: "medications.html", label: "Medications", roles: ["patient"] },
+      { href: "ocr.html", label: "Prescription", key: "nav.prescription", roles: ["patient"] },
+      {
+        href: "medications.html",
+        label: "Medications",
+        key: "nav.medications",
+        roles: ["patient"],
+      },
       {
         href: "notifications.html",
         label: "Notifications",
+        key: "nav.notifications",
         roles: ["patient", "doctor", "provider", "admin"],
       },
     ],
   },
   {
     label: "Emergency",
+    key: "nav.emergency",
     children: [
-      { href: "blood-donors.html", label: "Blood donors" },
+      { href: "blood-donors.html", label: "Blood donors", key: "nav.bloodDonors" },
       // ambulance.html joins here and the section starts showing a sub-nav.
     ],
   },
@@ -49,8 +60,8 @@ const SECTIONS = [
 /* These belong to who you are, not to a topic, so they sit beside the
    sections instead of being forced into one. */
 const STANDALONE = [
-  { href: "doctor-dashboard.html", label: "Practice", roles: ["doctor"] },
-  { href: "admin.html", label: "Admin", roles: ["admin"] },
+  { href: "doctor-dashboard.html", label: "Practice", key: "nav.practice", roles: ["doctor"] },
+  { href: "admin.html", label: "Admin", key: "nav.admin", roles: ["admin"] },
 ];
 
 /** Where a user belongs immediately after signing in. */
@@ -81,7 +92,7 @@ function navigationFor(user) {
     if (children.length === 1) {
       items.push({ ...children[0], children: [] });
     } else {
-      items.push({ label: section.label, href: children[0].href, children });
+      items.push({ label: section.label, key: section.key, href: children[0].href, children });
     }
   }
 
@@ -130,8 +141,12 @@ function initials(name) {
 function actionsMarkup(user) {
   if (!user) {
     return `
-      <a class="btn btn-ghost btn-sm" href="login.html">Sign in</a>
-      <a class="btn btn-primary btn-sm" href="register.html">Create account</a>`;
+      <a class="btn btn-ghost btn-sm" href="login.html">${escapeHtml(
+        t("nav.signIn", "Sign in")
+      )}</a>
+      <a class="btn btn-primary btn-sm" href="register.html">${escapeHtml(
+        t("nav.createAccount", "Create account")
+      )}</a>`;
   }
   /* The bell is shown to everyone signed in. Booking only requires a login,
      so a doctor or an administrator can book, pay, and be sent the
@@ -145,10 +160,42 @@ function actionsMarkup(user) {
       <span class="avatar">${escapeHtml(initials(user.name))}</span>
       <span>${escapeHtml(user.name)}</span>
     </span>
-    <button class="btn btn-ghost btn-sm" type="button" id="navLogout">Sign out</button>`;
+    <button class="btn btn-ghost btn-sm" type="button" id="navLogout">${escapeHtml(
+      t("nav.signOut", "Sign out")
+    )}</button>`;
+}
+
+/* The theme control is rendered here rather than inside actionsMarkup,
+   because that returns early for a signed-out visitor and the theme is
+   everybody's. Only the glyph for the CURRENT theme is drawn, so no CSS is
+   needed to hide the other one. */
+function paintThemeButton() {
+  const button = document.getElementById("themeToggle");
+  if (!button || !window.CareSphereTheme) return;
+
+  const dark = window.CareSphereTheme.isDark();
+  const label = dark
+    ? t("theme.toLight", "Switch to the light theme")
+    : t("theme.toDark", "Switch to the dark theme");
+
+  button.innerHTML = `${icon(dark ? "moon" : "sun")}<span class="visually-hidden">${label}</span>`;
+  button.setAttribute("aria-label", label);
+}
+
+/* The button always offers the OTHER language, named in that language, so it
+   is legible to someone who cannot read the one currently on screen. */
+function languageButtonMarkup() {
+  const bangla = currentLanguage() === "bn";
+  const hint = escapeHtml(t("lang.switch", "Switch language"));
+  return `<button class="btn btn-ghost btn-sm" type="button" id="langToggle"
+    lang="${bangla ? "en" : "bn"}" aria-label="${hint}">${bangla ? "English" : "বাংলা"}</button>`;
 }
 
 export async function renderChrome() {
+  /* Before anything is drawn, so the page's own [data-i18n] text is already in
+     the right language by the time the chrome lands around it. */
+  applyLanguage();
+
   const header = document.getElementById("siteHeader");
   const footer = document.getElementById("siteFooter");
   const current = window.location.pathname.split("/").pop() || "index.html";
@@ -190,15 +237,25 @@ export async function renderChrome() {
               <span class="brand-mark">${icon("logo")}</span> CareSphere
             </a>
             <p style="margin-top:var(--space-3);max-width:36ch">
-              Smart healthcare through AI. Find the right specialist, book with
-              confidence, and keep your health information in one place.
+              ${escapeHtml(
+                t(
+                  "footer.tagline",
+                  "Smart healthcare through AI. Find the right specialist, book with " +
+                    "confidence, and keep your health information in one place."
+                )
+              )}
             </p>
           </div>
         </div>
         <p class="footer-note">
-          CareSphere does not provide medical diagnosis. In an emergency, contact
-          local emergency services or go to the nearest emergency department.
-          Doctor records shown here are placeholder data for academic demonstration.
+          ${escapeHtml(
+            t(
+              "footer.disclaimer",
+              "CareSphere does not provide medical diagnosis. In an emergency, contact " +
+                "local emergency services or go to the nearest emergency department. " +
+                "Doctor records shown here are placeholder data for academic demonstration."
+            )
+          )}
         </p>
       </div>`;
   }
@@ -224,7 +281,8 @@ export async function renderChrome() {
         } else if (item === openSection) {
           attrs = ' class="is-open"';
         }
-        return `<li><a href="${item.href}"${attrs}>${item.label}</a></li>`;
+        const label = escapeHtml(t(item.key, item.label));
+        return `<li><a href="${item.href}"${attrs}>${label}</a></li>`;
       })
       .join("");
 
@@ -238,7 +296,7 @@ export async function renderChrome() {
                   (child) =>
                     `<li><a href="${child.href}"${
                       child.href === current ? ' aria-current="page"' : ""
-                    }>${child.label}</a></li>`
+                    }>${escapeHtml(t(child.key, child.label))}</a></li>`
                 )
                 .join("")}
             </ul>
@@ -249,7 +307,27 @@ export async function renderChrome() {
 
   const actions = document.getElementById("navActions");
   if (actions) {
-    actions.innerHTML = actionsMarkup(user);
+    actions.innerHTML =
+      languageButtonMarkup() +
+      `<button class="btn btn-ghost btn-sm" type="button" id="themeToggle"></button>` +
+      actionsMarkup(user);
+
+    document.getElementById("langToggle")?.addEventListener("click", () => {
+      setLanguage(currentLanguage() === "bn" ? "en" : "bn");
+    });
+
+    paintThemeButton();
+    document.getElementById("themeToggle")?.addEventListener("click", () => {
+      window.CareSphereTheme?.toggle();
+      paintThemeButton();
+    });
+
+    /* While nobody has picked a side, the OS decides - so the glyph has to
+       follow it changing underneath us. */
+    window
+      .matchMedia?.("(prefers-color-scheme: dark)")
+      .addEventListener("change", paintThemeButton);
+
     document.getElementById("navLogout")?.addEventListener("click", logout);
     if (user) {
       getJson("/notifications")

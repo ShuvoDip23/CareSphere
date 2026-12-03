@@ -18,6 +18,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script src="assets/js/theme.js"></script>
     <link rel="stylesheet" href="assets/css/tokens.css" />
     <link rel="stylesheet" href="assets/css/base.css" />
     <link rel="stylesheet" href="assets/css/components.css" />
@@ -30,7 +31,7 @@
 
     <main id="main" class="container" style="padding-block: var(--space-8)">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="doctors.html">Doctors</a>
+        <a href="doctors.html" data-i18n="doctor.breadcrumbDoctors">Doctors</a>
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -41,7 +42,7 @@
         >
           <path d="m9 6 6 6-6 6" />
         </svg>
-        <span>Profile</span>
+        <span data-i18n="doctor.breadcrumbProfile">Profile</span>
       </nav>
 
       <div class="detail-grid" id="doctorDetail">

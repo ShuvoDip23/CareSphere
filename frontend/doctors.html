@@ -18,6 +18,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script src="assets/js/theme.js"></script>
     <link rel="stylesheet" href="assets/css/tokens.css" />
     <link rel="stylesheet" href="assets/css/base.css" />
     <link rel="stylesheet" href="assets/css/components.css" />
@@ -30,16 +31,18 @@
 
     <main id="main" class="container">
       <div class="page-head">
-        <p class="eyebrow">Doctor directory</p>
-        <h1>Find the right specialist</h1>
-        <p class="lede" style="max-width: 56ch">
+        <p class="eyebrow" data-i18n="doctors.eyebrow">Doctor directory</p>
+        <h1 data-i18n="doctors.h1">Find the right specialist</h1>
+        <p class="lede" style="max-width: 56ch" data-i18n="doctors.lede">
           Search by name, hospital or area, then narrow the list by specialty.
         </p>
       </div>
 
       <form class="filter-bar" role="search" onsubmit="return false;">
         <div class="field" style="margin: 0">
-          <label class="visually-hidden" for="searchInput">Search doctors</label>
+          <label class="visually-hidden" for="searchInput" data-i18n="doctors.searchLabel"
+            >Search doctors</label
+          >
           <span class="input-icon">
             <svg
               viewBox="0 0 24 24"
@@ -57,26 +60,31 @@
               id="searchInput"
               type="search"
               placeholder="Search by name, hospital or area"
+              data-i18n-placeholder="doctors.searchPlaceholder"
               autocomplete="off"
             />
           </span>
         </div>
 
         <div class="field" style="margin: 0">
-          <label class="visually-hidden" for="specialtyFilter">Specialty</label>
+          <label class="visually-hidden" for="specialtyFilter" data-i18n="doctors.specialtyLabel"
+            >Specialty</label
+          >
           <select id="specialtyFilter">
-            <option value="">All specialties</option>
+            <option value="" data-i18n="doctors.allSpecialties">All specialties</option>
           </select>
         </div>
 
         <div class="field" style="margin: 0">
-          <label class="visually-hidden" for="sortSelect">Sort by</label>
+          <label class="visually-hidden" for="sortSelect" data-i18n="doctors.sortLabel"
+            >Sort by</label
+          >
           <select id="sortSelect">
-            <option value="rating">Highest rated</option>
-            <option value="experience">Most experienced</option>
-            <option value="fee_low">Fee: low to high</option>
-            <option value="fee_high">Fee: high to low</option>
-            <option value="name">Name (A–Z)</option>
+            <option value="rating" data-i18n="doctors.sortRating">Highest rated</option>
+            <option value="experience" data-i18n="doctors.sortExperience">Most experienced</option>
+            <option value="fee_low" data-i18n="doctors.sortFeeLow">Fee: low to high</option>
+            <option value="fee_high" data-i18n="doctors.sortFeeHigh">Fee: high to low</option>
+            <option value="name" data-i18n="doctors.sortName">Name (A–Z)</option>
           </select>
         </div>
       </form>
@@ -84,7 +92,7 @@
       <div class="chip-row" id="chipRow"></div>
 
       <div class="results-line">
-        <span id="resultSummary" aria-live="polite">Loading…</span>
+        <span id="resultSummary" aria-live="polite" data-i18n="doctors.loading">Loading…</span>
       </div>
 
       <div class="doctor-grid" id="doctorGrid"></div>
