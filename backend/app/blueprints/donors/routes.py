@@ -172,7 +172,7 @@ def list_donors():
     query = query.order_by(
         BloodDonor.is_available.desc(),
         BloodDonor.donations_count.desc(),
-        BloodDonor.id.asc(),
+        BloodDonor.id.desc(),
     )
 
     page = _int_arg("page", 1, 1, 10_000)
@@ -284,4 +284,72 @@ def request_donor_contact(donor_id: int):
             }
         ),
         201,
+    )
+
+
+@donors_bp.get("/donors/<int:donor_id>/requests")
+def list_donor_requests(donor_id: int):
+    """List incoming contact requests dispatched to a voluntary donor."""
+    donor = db.session.get(BloodDonor, donor_id)
+    if donor is None:
+        return jsonify({"error": "Donor not found"}), 404
+
+    requests = (
+        DonorRequest.query.filter_by(donor_id=donor.id)
+        .order_by(DonorRequest.created_at.desc())
+        .all()
+    )
+    return jsonify(
+        {
+            "donor_id": donor.id,
+            "donor_display_id": donor.display_id,
+            "requests": [req.to_dict() for req in requests],
+            "total": len(requests),
+        }
+    )
+
+
+@donors_bp.patch("/donors/<int:donor_id>/requests/<int:request_id>")
+def update_donor_request_status(donor_id: int, request_id: int):
+    """Update status of a contact request (e.g. approve/accept, decline, complete)."""
+    donor = db.session.get(BloodDonor, donor_id)
+    if donor is None:
+        return jsonify({"error": "Donor not found"}), 404
+
+    contact_request = db.session.get(DonorRequest, request_id)
+    if contact_request is None or contact_request.donor_id != donor.id:
+        return jsonify({"error": "Request not found for this donor"}), 404
+
+    payload = request.get_json(silent=True) or {}
+    new_status = str(payload.get("status") or "").strip().lower()
+    allowed_statuses = {"accepted", "approved", "declined", "rejected", "completed", "pending"}
+
+    if not new_status or new_status not in allowed_statuses:
+        return (
+            jsonify(
+                {
+                    "error": (
+                        f"Invalid status '{new_status}'. "
+                        f"Allowed: {', '.join(sorted(allowed_statuses))}"
+                    )
+                }
+            ),
+            400,
+        )
+
+    # Standardize 'approved' to 'accepted', 'rejected' to 'declined'
+    if new_status == "approved":
+        new_status = "accepted"
+    elif new_status == "rejected":
+        new_status = "declined"
+
+    contact_request.status = new_status
+    db.session.commit()
+
+    action_label = "approved" if new_status == "accepted" else new_status
+    return jsonify(
+        {
+            "message": f"Contact request {action_label} successfully.",
+            "request": contact_request.to_dict(),
+        }
     )

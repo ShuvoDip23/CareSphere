@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="caresphere-api" content="http://127.0.0.1:5000" />
+    <meta
+      name="description"
+      content="CareSphere - 24/7 emergency ambulance services in Rajshahi including ICU, Neonatal, Basic Life Support, and General Emergency units."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d9488'/%3E%3Cpath d='M16 25s-8-5-8-11.4A4.6 4.6 0 0 1 16 10a4.6 4.6 0 0 1 8 3.6C24 20 16 25 16 25z' fill='%23fff'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/pages.css" />
+    <link rel="stylesheet" href="assets/css/ambulance.css" />
+    <title>Ambulance Service — CareSphere</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header id="siteHeader"></header>
+
+    <main id="main" class="container">
+      <div class="page-head">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m9 6 6 6-6 6" />
+          </svg>
+          <span aria-current="page">Ambulance Service</span>
+        </nav>
+
+        <span class="ambulance-hero-badge">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            width="14"
+            height="14"
+            aria-hidden="true"
+          >
+            <path d="M10 10H6" />
+            <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+            <path
+              d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14"
+            />
+            <path d="M8 8v4" />
+            <circle cx="17" cy="18" r="2" />
+            <circle cx="7" cy="18" r="2" />
+          </svg>
+          Emergency Dispatch · Rajshahi 24/7
+        </span>
+
+        <h1>Ambulance Service Directory</h1>
+        <p class="lede" style="max-width: 62ch">
+          Locate nearby ICU, Neonatal, Basic Life Support, and General Emergency ambulances across
+          Rajshahi. Call dispatch teams directly or request an instant callback.
+        </p>
+
+        <div class="hero-actions" style="margin-top: var(--space-4)">
+          <a class="btn btn-primary" href="#directorySection">Browse Ambulances</a>
+          <button class="btn btn-secondary" type="button" id="heroCallbackBtn">
+            Request Instant Callback
+          </button>
+          <a class="btn btn-danger" href="tel:999">Call 999 National Emergency</a>
+        </div>
+      </div>
+
+      <!-- Emergency Dispatch Notice -->
+      <section class="emergency-hotline-bar" aria-label="Emergency hotline">
+        <div class="emergency-hotline-info">
+          <span class="emergency-hotline-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 9v4M12 17h.01" />
+              <path
+                d="M10.3 3.9 2.4 17a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"
+              />
+            </svg>
+          </span>
+          <div>
+            <strong>Life-threatening emergency?</strong>
+            <p>
+              For cardiac arrest, severe trauma, or unconsciousness, dial <strong>999</strong> or
+              call an <strong>ICU / Critical Care</strong> unit immediately.
+            </p>
+          </div>
+        </div>
+        <div class="emergency-hotline-actions">
+          <a class="btn btn-danger btn-sm" href="tel:999">Dial 999</a>
+          <button class="btn btn-secondary btn-sm" type="button" id="filterIcuQuickBtn">
+            Show ICU Units Only
+          </button>
+        </div>
+      </section>
+
+      <!-- Ambulance Type Guide -->
+      <section class="ambulance-guide-card" aria-labelledby="guideHeading">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: var(--space-3);
+          "
+        >
+          <div>
+            <p class="eyebrow" style="margin-bottom: var(--space-1)">Dispatch Guide</p>
+            <h2 id="guideHeading" style="margin: 0; font-size: var(--text-xl)">
+              Choose the Right Ambulance Type
+            </h2>
+          </div>
+          <span class="badge badge-accent">Quick Reference</span>
+        </div>
+        <div class="ambulance-guide-grid" id="ambulanceGuideGrid"></div>
+      </section>
+
+      <!-- Directory & Filters -->
+      <section id="directorySection" aria-labelledby="directoryHeading">
+        <div
+          style="
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: var(--space-3);
+            margin-bottom: var(--space-5);
+          "
+        >
+          <div>
+            <p class="eyebrow">Rajshahi Fleet</p>
+            <h2 id="directoryHeading" style="margin: 0">Available Ambulance Services</h2>
+          </div>
+          <span style="font-size: var(--text-xs); color: var(--text-soft)">
+            Sample dispatch directory · Click any number to call directly
+          </span>
+        </div>
+
+        <form class="ambulance-filter-bar" role="search" onsubmit="return false;">
+          <div class="field" style="margin: 0">
+            <label class="visually-hidden" for="ambulanceSearchInput">Search ambulances</label>
+            <span class="input-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input
+                class="input"
+                id="ambulanceSearchInput"
+                type="search"
+                placeholder="Search by service, area, or equipment (e.g. Ventilator, Kazla)"
+                autocomplete="off"
+              />
+            </span>
+          </div>
+
+          <div class="field" style="margin: 0">
+            <label class="visually-hidden" for="typeFilter">Ambulance Type</label>
+            <select id="typeFilter">
+              <option value="">All ambulance types</option>
+              <option value="ICU / Critical Care">ICU / Critical Care</option>
+              <option value="Neonatal">Neonatal / NICU</option>
+              <option value="Basic Life Support">Basic Life Support</option>
+              <option value="General Emergency">General Emergency</option>
+            </select>
+          </div>
+
+          <div class="field" style="margin: 0">
+            <label class="visually-hidden" for="areaFilter">Coverage Area</label>
+            <select id="areaFilter">
+              <option value="">All Rajshahi areas</option>
+            </select>
+          </div>
+
+          <div class="field" style="margin: 0">
+            <label class="visually-hidden" for="availabilityFilter">Availability</label>
+            <select id="availabilityFilter">
+              <option value="">All availability</option>
+              <option value="available">24/7 Available</option>
+              <option value="on_duty">On Duty / Standby</option>
+              <option value="busy">Returning Soon</option>
+            </select>
+          </div>
+        </form>
+
+        <div class="chip-row" id="typeChipRow" aria-label="Filter by ambulance type"></div>
+
+        <!-- Callback Request Confirmation Tickets (populated after user submits callback modal) -->
+        <section class="callback-history-panel" id="callbackHistoryPanel" aria-live="polite" hidden>
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              flex-wrap: wrap;
+              gap: var(--space-2);
+            "
+          >
+            <div>
+              <span class="badge badge-ok">Callback Request Queued</span>
+              <h3 style="margin: var(--space-2) 0 0; font-size: var(--text-md)">
+                Your Active Callback Requests
+              </h3>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="button" id="clearCallbackHistoryBtn">
+              Dismiss
+            </button>
+          </div>
+          <div class="callback-ticket-list" id="callbackTicketList"></div>
+        </section>
+
+        <div class="results-line">
+          <span id="resultSummary" aria-live="polite">Loading ambulance services…</span>
+          <div class="results-controls">
+            <label for="sortSelect" class="visually-hidden">Sort ambulances</label>
+            <select id="sortSelect">
+              <option value="recommended">Available first &amp; fastest ETA</option>
+              <option value="eta">Fastest response time</option>
+              <option value="fare_low">Base fare: low to high</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ambulance-grid" id="ambulanceGrid"></div>
+      </section>
+    </main>
+
+    <!-- Instant Callback Request Modal -->
+    <div class="modal-backdrop" id="callbackModal" hidden>
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="callbackModalTitle"
+        style="max-width: 38rem"
+      >
+        <div
+          class="modal-head"
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-5) var(--space-6);
+            border-bottom: 1px solid var(--border);
+          "
+        >
+          <div>
+            <h2 id="callbackModalTitle" style="margin: 0; font-size: var(--text-lg)">
+              Request Instant Ambulance Callback
+            </h2>
+            <span
+              id="callbackTargetLabel"
+              style="font-size: var(--text-xs); color: var(--accent); font-weight: 650"
+            ></span>
+          </div>
+          <button
+            class="btn btn-ghost btn-sm"
+            id="callbackCloseBtn"
+            type="button"
+            aria-label="Close dialog"
+            style="padding: var(--space-2)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              width="18"
+              height="18"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="callbackForm" style="padding: var(--space-6)">
+          <div class="alert alert-info is-visible" style="margin-bottom: var(--space-5)">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              width="18"
+              height="18"
+              aria-hidden="true"
+              style="flex: none; margin-top: 2px"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5M12 8h.01" />
+            </svg>
+            <div>
+              <strong>Fast Dispatch Callback</strong>
+              <p style="margin: var(--space-1) 0 0; font-size: var(--text-xs)">
+                Leave your pickup location and phone number. For immediate critical emergencies,
+                please also tap the direct Call button.
+              </p>
+            </div>
+          </div>
+
+          <div class="modal-grid-2">
+            <div class="field">
+              <label for="cbCallerName">Caller / Patient Name</label>
+              <input
+                class="input"
+                id="cbCallerName"
+                type="text"
+                placeholder="e.g. Tariqul Islam"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="cbPhone">Callback Phone Number</label>
+              <input
+                class="input"
+                id="cbPhone"
+                type="tel"
+                placeholder="+880 17XX-XXXXXX"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="cbPickupArea">Pickup Location in Rajshahi</label>
+              <input
+                class="input"
+                id="cbPickupArea"
+                type="text"
+                placeholder="e.g. Kazla Gate, House 14"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="cbAmbulanceType">Ambulance Type Needed</label>
+              <select class="input" id="cbAmbulanceType">
+                <option value="ICU / Critical Care">ICU / Critical Care</option>
+                <option value="Neonatal">Neonatal / NICU</option>
+                <option value="Basic Life Support">Basic Life Support</option>
+                <option value="General Emergency">General Emergency</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cbNotes">Patient Condition / Landmark Notes (Optional)</label>
+            <textarea
+              class="input"
+              id="cbNotes"
+              rows="2"
+              placeholder="e.g. Chest pain, needs oxygen support; narrow lane near main road."
+            ></textarea>
+          </div>
+
+          <div
+            style="
+              display: flex;
+              justify-content: flex-end;
+              gap: var(--space-3);
+              margin-top: var(--space-6);
+              padding-top: var(--space-4);
+              border-top: 1px solid var(--border);
+            "
+          >
+            <button class="btn btn-secondary" id="callbackCancelBtn" type="button">Cancel</button>
+            <button class="btn btn-primary" type="submit">Send Callback Request</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <footer id="siteFooter"></footer>
+    <script type="module" src="assets/js/pages/ambulance.js"></script>
+  </body>
+</html>

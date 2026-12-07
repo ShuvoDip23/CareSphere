@@ -53,17 +53,23 @@ class DevelopmentConfig(Config):
     DEBUG = True
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-never-deploy-this")
     SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", "sqlite:///caresphere-dev.db")
-    # Pick ONE host and use it everywhere. 127.0.0.1 and localhost are
-    # different sites to the browser, so mixing them silently drops the
-    # session cookie on cross-origin fetches under SameSite=Lax.
-    FRONTEND_ORIGINS = _origins_from_env("http://127.0.0.1:5500")
+    # Allow local development origins across common development hosts and ports.
+    FRONTEND_ORIGINS = _origins_from_env(
+        "http://127.0.0.1:5500,http://localhost:5500,http://0.0.0.0:5500,"
+        "http://127.0.0.1:5501,http://localhost:5501,http://0.0.0.0:5501,"
+        "http://127.0.0.1:3000,http://localhost:3000,http://0.0.0.0:3000"
+    )
 
 
 class TestingConfig(Config):
     TESTING = True
     SECRET_KEY = "testing-key-not-secret"
     SQLALCHEMY_DATABASE_URI = "sqlite://"
-    FRONTEND_ORIGINS = ["http://127.0.0.1:5500"]
+    FRONTEND_ORIGINS = [
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "http://0.0.0.0:5500",
+    ]
 
 
 class ProductionConfig(Config):
