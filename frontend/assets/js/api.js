@@ -28,6 +28,10 @@ export function postJson(path, body) {
   return getJson(path, { method: "POST", body: JSON.stringify(body) });
 }
 
+export function patchJson(path, body) {
+  return getJson(path, { method: "PATCH", body: JSON.stringify(body) });
+}
+
 /** Escape untrusted text before it reaches innerHTML. */
 export function escapeHtml(value) {
   const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };

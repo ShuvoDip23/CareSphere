@@ -226,7 +226,7 @@
                 class="input"
                 id="donorSearchInput"
                 type="search"
-                placeholder="Search by area (e.g. Kazla, Laxmipur, Talaimari) or ID"
+                placeholder="Search by area, landmark, or Donor ID (e.g. BD-10)"
                 autocomplete="off"
               />
             </span>
@@ -262,6 +262,13 @@
         <div class="results-line">
           <span id="resultSummary" aria-live="polite">Loading donors…</span>
         </div>
+
+        <div
+          class="alert alert-success"
+          id="donorRegSuccessAlert"
+          role="alert"
+          style="align-items: flex-start"
+        ></div>
 
         <div class="donor-grid" id="donorGrid"></div>
       </section>
@@ -325,7 +332,10 @@
                 placeholder="e.g. Istiak Ahmed"
                 required
               />
-              <span class="field-hint">Used for internal verification only</span>
+              <span class="field-hint"
+                >Internal verification only. Public card displays anonymous ID (e.g. Donor
+                #BD-10).</span
+              >
             </div>
 
             <div class="field">
@@ -367,7 +377,9 @@
             <div class="field">
               <label for="regPhone">Contact Phone (Confidential)</label>
               <input id="regPhone" class="input" type="tel" placeholder="+8801700000000" required />
-              <span class="field-hint">Kept strictly private</span>
+              <span class="field-hint"
+                >Strictly private. Requesters contact you securely through CareSphere.</span
+              >
             </div>
 
             <div class="field">
@@ -488,7 +500,7 @@
             </div>
           </div>
 
-          <div style="display: grid; gap: var(--space-4); grid-template-columns: 1fr 1fr">
+          <div class="form-row">
             <div class="field">
               <label for="reqPatientName">Patient Name</label>
               <input
@@ -573,6 +585,64 @@
             </button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Incoming Donor Requests Modal Dialog -->
+    <div class="modal-backdrop" id="donorRequestsModal" hidden>
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="requestsModalTitle"
+        style="max-width: 38rem"
+      >
+        <div
+          class="modal-head"
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-5) var(--space-6);
+            border-bottom: 1px solid var(--border);
+          "
+        >
+          <div>
+            <h2 id="requestsModalTitle" style="margin: 0; font-size: var(--text-lg)">
+              Incoming Contact Requests
+            </h2>
+            <span
+              id="requestsModalDonorId"
+              style="font-size: var(--text-xs); color: var(--accent); font-weight: 650"
+            ></span>
+          </div>
+          <button
+            class="btn btn-ghost btn-sm"
+            id="requestsModalCloseBtn"
+            type="button"
+            aria-label="Close dialog"
+            style="padding: var(--space-2)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              width="18"
+              height="18"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div
+          id="requestsModalBody"
+          style="padding: var(--space-6); max-height: 70vh; overflow-y: auto"
+        >
+          <!-- Requests list dynamically injected here -->
+        </div>
       </div>
     </div>
 

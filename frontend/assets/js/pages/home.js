@@ -1,6 +1,6 @@
 import { getJson, escapeHtml } from "../api.js";
 import { icon, specialtyIcon } from "../icons.js";
-import { renderChrome } from "../ui/nav.js";
+import { renderChrome } from "../ui/nav.js?v=2";
 
 function tile(specialty) {
   return `
@@ -27,11 +27,16 @@ async function loadSpecialties() {
     }
     target.innerHTML = specialties.map(tile).join("");
   } catch {
+    const isFile = window.location.protocol === "file:";
     target.innerHTML = `
       <div class="empty-state" style="grid-column:1/-1">
         ${icon("shield")}
         <h3>Cannot reach the API</h3>
-        <p>Start the backend with <code>flask --app wsgi run --port 5000</code> and reload.</p>
+        <p>${
+          isFile
+            ? "You are opening this page directly as a file. Start a local server with <code>python3 -m http.server 5500 --directory frontend</code> and open <code>http://127.0.0.1:5500</code>."
+            : "Start the backend with <code>flask --app wsgi run --port 5000</code> and reload."
+        }</p>
       </div>`;
   }
 }

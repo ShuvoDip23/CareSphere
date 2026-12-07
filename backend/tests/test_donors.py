@@ -268,3 +268,74 @@ def test_donor_stats_and_compatibility(client, donor_registry):
     compat = res_compat.get_json()
     assert "O-" in compat
     assert "AB+" in compat
+
+
+def test_list_and_update_donor_requests(client, donor_registry):
+    d1 = donor_registry["d1"]
+
+    # Initially empty
+    res_empty = client.get(f"/api/donors/{d1.id}/requests")
+    assert res_empty.status_code == 200
+    assert res_empty.get_json()["total"] == 0
+
+    # 404 for unknown donor
+    res_404_donor = client.get("/api/donors/99999/requests")
+    assert res_404_donor.status_code == 404
+
+    # Create request
+    payload = {
+        "patient_name": "Md. Hasan",
+        "hospital": "RMCH Ward 12",
+        "units": 2,
+        "urgency": "emergency",
+        "requester_phone": "+8801799887766",
+        "notes": "Emergency surgery.",
+    }
+    res_post = client.post(f"/api/donors/{d1.id}/requests", json=payload)
+    assert res_post.status_code == 201
+    req_id = res_post.get_json()["request"]["id"]
+
+    # List requests
+    res_list = client.get(f"/api/donors/{d1.id}/requests")
+    assert res_list.status_code == 200
+    list_data = res_list.get_json()
+    assert list_data["total"] == 1
+    assert list_data["requests"][0]["id"] == req_id
+    assert list_data["requests"][0]["status"] == "pending"
+
+    # Approve request
+    res_approve = client.patch(
+        f"/api/donors/{d1.id}/requests/{req_id}",
+        json={"status": "approved"},
+    )
+    assert res_approve.status_code == 200
+    assert res_approve.get_json()["request"]["status"] == "accepted"
+
+    # Decline request
+    res_decline = client.patch(
+        f"/api/donors/{d1.id}/requests/{req_id}",
+        json={"status": "declined"},
+    )
+    assert res_decline.status_code == 200
+    assert res_decline.get_json()["request"]["status"] == "declined"
+
+    # Invalid status
+    res_bad = client.patch(
+        f"/api/donors/{d1.id}/requests/{req_id}",
+        json={"status": "invalid_status"},
+    )
+    assert res_bad.status_code == 400
+
+    # Nonexistent request
+    res_not_found = client.patch(
+        f"/api/donors/{d1.id}/requests/99999",
+        json={"status": "accepted"},
+    )
+    assert res_not_found.status_code == 404
+
+    # Nonexistent donor
+    res_donor_not_found = client.patch(
+        f"/api/donors/99999/requests/{req_id}",
+        json={"status": "accepted"},
+    )
+    assert res_donor_not_found.status_code == 404

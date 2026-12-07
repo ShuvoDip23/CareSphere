@@ -1,6 +1,6 @@
 import { apiFetch, getJson, escapeHtml, formatFee, formatTime, queryString } from "../api.js";
 import { icon } from "../icons.js";
-import { renderChrome } from "../ui/nav.js";
+import { renderChrome } from "../ui/nav.js?v=2";
 import { toast } from "../ui/toast.js";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];

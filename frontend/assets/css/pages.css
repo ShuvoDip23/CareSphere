@@ -757,6 +757,31 @@
   box-shadow: var(--shadow-md);
 }
 
+.donor-card.is-my-profile {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent),
+    var(--shadow-sm);
+}
+
+.donor-card.is-newly-registered {
+  animation: pulse-donor-card 2.2s ease-in-out 4 alternate;
+}
+
+@keyframes pulse-donor-card {
+  from {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent),
+      var(--shadow-sm);
+  }
+  to {
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, var(--accent) 55%, transparent),
+      var(--shadow-lg);
+  }
+}
+
 .donor-card-head {
   display: flex;
   align-items: flex-start;

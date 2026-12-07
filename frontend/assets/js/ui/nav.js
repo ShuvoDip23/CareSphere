@@ -52,7 +52,7 @@ const SECTIONS = [
     key: "nav.emergency",
     children: [
       { href: "blood-donors.html", label: "Blood donors", key: "nav.bloodDonors" },
-      // ambulance.html joins here and the section starts showing a sub-nav.
+      { href: "ambulance.html", label: "Ambulance Service", key: "nav.ambulance" },
     ],
   },
 ];
