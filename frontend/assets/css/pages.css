@@ -365,16 +365,29 @@
 
 /* ============================ Filter bar ============================ */
 
+/* A toolbar, not a card. The panel drew a box around three controls and
+   pushed the first result toward the fold; this sits on the page ground and
+   follows you down the list, because the filters are the thing you keep
+   reaching back for on a long directory.
+
+   top is the live header height rather than --nav-height, since the sub-nav
+   is only on some pages. The fallback keeps the bar usable if the chrome
+   script never runs. */
 .filter-bar {
+  position: sticky;
+  top: var(--header-h, var(--nav-height));
+  z-index: 20;
   display: grid;
   gap: var(--space-3);
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
-  padding: var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
+  padding-block: var(--space-4);
   margin-bottom: var(--space-5);
+  background: var(--page);
+  border-bottom: 1px solid var(--border);
+}
+
+.filter-bar .field {
+  margin: 0;
 }
 
 @media (max-width: 760px) {
@@ -460,11 +473,32 @@
   gap: var(--space-3);
 }
 
+/* The name block takes the remaining width, and min-width:0 is what lets a
+   long hospital name ellipsize instead of stretching the card. */
+.doctor-card-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Two rings rather than a border: the hairline separates the square from the
+   card, the outer wash ties it to the accent without putting more saturated
+   colour on screen. Both tighten on hover, which is what makes the card read
+   as one object rather than a box with things in it. */
 .doctor-card-head .avatar {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 0 0 5px var(--accent-subtle);
+  transition: box-shadow var(--fast);
+}
+
+.doctor-card:hover .avatar {
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 0 6px var(--accent-soft);
 }
 .doctor-card-head h3 {
   margin: 0 0 var(--space-1);
@@ -516,10 +550,15 @@
   font-size: var(--text-xs);
 }
 
+/* The fee is the number people actually compare, so it gets the display face
+   and tabular figures: 1,500 and 1,200 then line up digit under digit down
+   the column instead of drifting. */
 .fee-pill {
-  font-size: var(--text-base);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
   letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums;
 }
 
 .fee-pill small {
@@ -527,6 +566,51 @@
   font-size: var(--text-2xs);
   color: var(--text-faint);
   display: block;
+}
+
+.doctor-grid .empty-state {
+  grid-column: 1 / -1;
+}
+
+.doctor-grid .empty-state .btn {
+  margin-top: var(--space-3);
+}
+
+/* The loading card mirrors the real one line for line, so the list does not
+   jump when the data lands. The widths differ per line because a stack of
+   equal bars reads as a progress meter rather than as text. */
+.doctor-card-skeleton .skeleton-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+}
+
+.doctor-card-skeleton .doctor-card-head .skeleton-line:first-child {
+  width: 60%;
+}
+
+.doctor-card-skeleton .doctor-card-head .skeleton-line:last-child {
+  width: 35%;
+}
+
+.doctor-card-skeleton .doctor-card-body .skeleton-line:nth-child(1) {
+  width: 85%;
+}
+
+.doctor-card-skeleton .doctor-card-body .skeleton-line:nth-child(2) {
+  width: 70%;
+}
+
+.doctor-card-skeleton .doctor-card-body .skeleton-line:nth-child(3) {
+  width: 50%;
+}
+
+.doctor-card-skeleton .doctor-card-foot .skeleton-line:first-child {
+  width: 6rem;
+}
+
+.doctor-card-skeleton .doctor-card-foot .skeleton-line:last-child {
+  width: 4rem;
 }
 
 /* ============================ Pagination ============================ */
@@ -756,8 +840,17 @@
   padding-block: var(--space-10) var(--space-6);
 }
 
+/* Every inner page now opens the way the homepage does: small caps over a
+   display-face title. The 18ch cap makes a long title break into two lines at
+   the width the face was drawn for, instead of running the whole container. */
 .page-head h1 {
   margin-bottom: var(--space-2);
+  font-size: clamp(2rem, 1.3rem + 2.2vw, var(--text-4xl));
+  max-width: 18ch;
+}
+
+.page-head .lede {
+  max-width: 56ch;
 }
 
 .breadcrumb {
