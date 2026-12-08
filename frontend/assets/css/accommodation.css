@@ -1,0 +1,556 @@
+/* Clinic beds, checkout and receipts. Tokens only - no raw colours - so the
+   dark theme works without a second set of rules. Payment brand colours come
+   from the API as a --brand custom property on the element. */
+
+.acc-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.acc-stat {
+  min-width: 9rem;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.acc-stat b {
+  display: block;
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-tight);
+  color: var(--accent);
+}
+
+.acc-stat span {
+  font-size: var(--text-xs);
+  color: var(--text-soft);
+}
+
+.acc-filters {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  margin-bottom: var(--space-4);
+}
+
+.acc-filters .field {
+  margin: 0;
+}
+
+.acc-filters label {
+  font-size: var(--text-xs);
+}
+
+.acc-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.acc-toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.acc-list {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.clinic-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.clinic-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+}
+
+.clinic-head h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
+}
+
+.clinic-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-soft);
+}
+
+.clinic-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.clinic-meta svg {
+  width: 15px;
+  height: 15px;
+}
+
+.clinic-side {
+  text-align: right;
+  font-size: var(--text-sm);
+  color: var(--text-soft);
+}
+
+.clinic-side b {
+  display: block;
+  font-size: var(--text-lg);
+  color: var(--text);
+}
+
+.facility-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 var(--space-6) var(--space-4);
+}
+
+.ward-list {
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.ward-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+}
+
+.ward-row + .ward-row {
+  border-top: 1px solid var(--border);
+}
+
+.ward-name {
+  font-weight: 650;
+}
+
+.ward-amenities {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--text-soft);
+}
+
+.seat-meter {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.seat-meter > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ok-fg);
+  transition: width 300ms var(--ease);
+}
+
+.seat-meter[data-state="limited"] > i {
+  background: var(--warn-fg);
+}
+
+.seat-meter[data-state="full"] > i {
+  background: var(--danger-fg);
+}
+
+.seat-text {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--text-soft);
+}
+
+.ward-price {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ward-price b {
+  display: block;
+  font-size: var(--text-md);
+}
+
+.ward-price small {
+  color: var(--text-soft);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 820px) {
+  .ward-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ward-row > :first-child {
+    grid-column: 1 / -1;
+  }
+  .clinic-side {
+    text-align: left;
+  }
+}
+
+/* ---------------------------------------------------------- cost box */
+
+.cost-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-alt);
+  padding: var(--space-4);
+}
+
+.cost-line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  font-size: var(--text-sm);
+  color: var(--text-soft);
+}
+
+.cost-line.is-total {
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--border-strong);
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.form-grid-2 {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 560px) {
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------------------------------------------------- checkout */
+
+.modal.modal-sm {
+  width: min(100%, 30rem);
+}
+
+.demo-ribbon {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  margin-bottom: var(--space-4);
+}
+
+.pay-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.pay-summary b {
+  font-size: var(--text-xl);
+}
+
+.hold-timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.hold-timer.is-low {
+  color: var(--danger-fg);
+}
+
+.method-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr 1fr;
+}
+
+.method-tile {
+  --brand: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color var(--fast),
+    box-shadow var(--fast);
+}
+
+.method-tile:hover {
+  border-color: var(--brand);
+}
+
+.method-tile[aria-pressed="true"] {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+
+.method-dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-md);
+  background: var(--brand);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 800;
+}
+
+.method-tile small {
+  display: block;
+  font-weight: 500;
+  color: var(--text-soft);
+  font-size: var(--text-2xs);
+}
+
+.otp-input {
+  letter-spacing: 0.5em;
+  text-align: center;
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-result {
+  text-align: center;
+  padding: var(--space-4) 0;
+}
+
+.pay-result .pay-badge {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto var(--space-4);
+  border-radius: 50%;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.pay-result.is-fail .pay-badge {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+.pay-result .pay-badge svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.pay-result dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-alt);
+  text-align: left;
+  font-size: var(--text-sm);
+}
+
+.pay-result dt {
+  color: var(--text-soft);
+}
+
+.pay-result dd {
+  margin: 0;
+  font-weight: 650;
+  text-align: right;
+  word-break: break-all;
+}
+
+/* ------------------------------------------------------- my bookings */
+
+.booking-card {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: var(--space-5) var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
+}
+
+.booking-card.is-inactive {
+  opacity: 0.72;
+}
+
+.booking-card h3 {
+  margin: var(--space-1) 0;
+  font-size: var(--text-md);
+}
+
+.booking-ref {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-wide);
+  color: var(--accent);
+}
+
+.booking-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  text-align: right;
+}
+
+.booking-side b {
+  font-size: var(--text-lg);
+}
+
+@media (max-width: 640px) {
+  .booking-card {
+    grid-template-columns: 1fr;
+  }
+  .booking-side {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+.admin-beds table input {
+  width: 6rem;
+}
+
+/* ----------------------------------------------------------- receipt */
+
+.receipt {
+  font-size: var(--text-sm);
+}
+
+.receipt h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.receipt hr {
+  border: 0;
+  border-top: 1px dashed var(--border-strong);
+  margin: var(--space-4) 0;
+}
+
+.receipt-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-5);
+}
+
+.receipt-grid dt {
+  color: var(--text-soft);
+}
+
+.receipt-grid dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.receipt-demo {
+  margin-top: var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--text-soft);
+  text-align: center;
+}
+
+@media print {
+  body.printing-receipt > *:not(#receiptModal) {
+    display: none !important;
+  }
+  body.printing-receipt #receiptModal {
+    position: static;
+    display: block;
+    background: none;
+    padding: 0;
+    backdrop-filter: none;
+  }
+  body.printing-receipt #receiptModal .modal {
+    box-shadow: none;
+    border: 0;
+    width: 100%;
+  }
+  body.printing-receipt .no-print {
+    display: none !important;
+  }
+}
+
+/* .alert is display:none until .is-visible is added. In these views an alert
+   is shown by simply not being [hidden], so say that here, scoped to them. */
+#checkoutModal .alert:not([hidden]),
+#bookingModal .alert:not([hidden]),
+#clinicList .alert,
+#bookingsRoot .alert {
+  display: flex;
+}
+
+/* icon() returns a bare <svg>; size it wherever this module places one. */
+.modal-head h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.modal-head h2 svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--accent);
+}
+
+.demo-ribbon svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 1px;
+}
+
+.pay-badge svg {
+  stroke-width: 2;
+}

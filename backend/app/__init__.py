@@ -53,6 +53,7 @@ def _register_blueprints(app: Flask) -> None:
     Porting schedule lives in docs/PORTING.md. Uncomment a line only in the
     pull request that actually ports that module, so the diff stays readable.
     """
+    from .blueprints.accommodation import accommodation_bp
     from .blueprints.admin import admin_bp
     from .blueprints.appointments import appointments_bp
     from .blueprints.auth import auth_bp
@@ -76,6 +77,7 @@ def _register_blueprints(app: Flask) -> None:
     app.register_blueprint(prescriptions_bp)
     app.register_blueprint(reminders_bp)
     app.register_blueprint(notifications_bp)
+    app.register_blueprint(accommodation_bp)
 
     # Week 6 - Shuvo  from .blueprints.emergency import emergency_bp
     # Week 6 - Ifti   from .blueprints.ambulance import ambulance_bp
