@@ -423,8 +423,13 @@
   color: var(--text-faint);
 }
 
+/* :where() rather than a bare :not() chain. The chain scored (0,3,1), which
+   beat .input-icon .input at (0,2,0), so this shorthand was overriding the
+   2.5rem gutter that makes room for the search icon - the magnifier sat
+   under the placeholder on every page using that pattern. :where() carries
+   no specificity, so the selector drops to (0,1,1) and the gutter holds. */
 .input,
-.field input:not([type="checkbox"]):not([type="radio"]),
+.field input:where(:not([type="checkbox"], [type="radio"])),
 .field select,
 .field textarea {
   width: 100%;

@@ -232,6 +232,15 @@ export async function renderChrome() {
       </div>
       <div class="nav-sub" id="navSub" hidden></div>`;
 
+    /* Anything that sticks below the header has to know how tall it is, and
+       that is not a constant: the sub-nav is on some pages and not others, and
+       on a phone the drawer opens and doubles it. One observer keeps --header-h
+       honest; CSS reads it with the bare nav height as a fallback. */
+    const publishHeaderHeight = () =>
+      document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
+    publishHeaderHeight();
+    new ResizeObserver(publishHeaderHeight).observe(header);
+
     const toggle = document.getElementById("navToggle");
     const links = document.getElementById("navDrawer");
     toggle?.addEventListener("click", () => {
