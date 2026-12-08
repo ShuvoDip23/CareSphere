@@ -31,22 +31,22 @@ function skeletonCards(count = 6) {
   return Array.from(
     { length: count },
     () => `
-      <div class="doctor-card" aria-hidden="true">
+      <div class="doctor-card doctor-card-skeleton" aria-hidden="true">
         <div class="doctor-card-head">
-          <div class="skeleton" style="width:48px;height:48px;border-radius:var(--radius-md)"></div>
-          <div style="flex:1">
-            <div class="skeleton skeleton-line" style="width:60%"></div>
-            <div class="skeleton skeleton-line" style="width:35%"></div>
+          <div class="skeleton skeleton-avatar"></div>
+          <div>
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-line"></div>
           </div>
         </div>
-        <div>
-          <div class="skeleton skeleton-line" style="width:85%"></div>
-          <div class="skeleton skeleton-line" style="width:70%"></div>
-          <div class="skeleton skeleton-line" style="width:50%"></div>
+        <div class="doctor-card-body">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line"></div>
         </div>
         <div class="doctor-card-foot">
-          <div class="skeleton skeleton-line" style="width:6rem"></div>
-          <div class="skeleton skeleton-line" style="width:4rem"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line"></div>
         </div>
       </div>`
   ).join("");
@@ -60,7 +60,7 @@ function card(doctor) {
     <a class="doctor-card" href="doctor.html?id=${doctor.id}">
       <div class="doctor-card-head">
         <span class="avatar">${escapeHtml(doctor.initials)}</span>
-        <div style="flex:1;min-width:0">
+        <div>
           <h3>${escapeHtml(doctor.name)}</h3>
           <span class="badge badge-accent">${escapeHtml(specialty)}</span>
         </div>
@@ -167,7 +167,7 @@ async function load() {
 
     if (!data.items.length) {
       target.innerHTML = `
-        <div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-state">
           ${icon("search")}
           <h3>${escapeHtml(t("doctors.emptyTitle", "No doctors match your search"))}</h3>
           <p>${escapeHtml(
@@ -176,10 +176,9 @@ async function load() {
               "Try a different specialty, or clear the search box to see everyone."
             )
           )}</p>
-          <button class="btn btn-secondary btn-sm" type="button" id="clearFilters"
-                  style="margin-top:var(--space-3)">${escapeHtml(
-                    t("doctors.clearFilters", "Clear filters")
-                  )}</button>
+          <button class="btn btn-secondary btn-sm" type="button" id="clearFilters">${escapeHtml(
+            t("doctors.clearFilters", "Clear filters")
+          )}</button>
         </div>`;
       document.getElementById("clearFilters")?.addEventListener("click", () => {
         state.q = "";
@@ -206,7 +205,7 @@ async function load() {
     renderPagination(data);
   } catch (error) {
     target.innerHTML = `
-      <div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-state">
         ${icon("shield")}
         <h3>${escapeHtml(t("doctors.errorTitle", "Could not load the directory"))}</h3>
         <p>${escapeHtml(
