@@ -18,10 +18,29 @@
   align-items: center;
 }
 
+.hero-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.hero-rule i {
+  width: 2.5rem;
+  height: 1px;
+  background: var(--border-strong);
+  flex: none;
+}
+
 .hero h1 {
-  font-size: clamp(2.25rem, 1.3rem + 3.2vw, var(--text-4xl));
-  margin-bottom: var(--space-4);
-  max-width: 16ch;
+  font-size: clamp(2.5rem, 1.1rem + 4.6vw, var(--text-5xl));
+  margin-bottom: var(--space-5);
+  max-width: 14ch;
 }
 
 .hero .lede {
@@ -46,56 +65,204 @@
 
 .hero-trust div strong {
   display: block;
-  font-size: var(--text-xl);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
   letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
 .hero-trust div span {
-  font-size: var(--text-xs);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
   color: var(--text-soft);
 }
 
-.hero-panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
-  padding: var(--space-5);
+/* ---- the hero visual: ripples behind a floating anatomical heart ----
+   Only transform and opacity are animated, so every ring stays on the
+   compositor and none of this triggers layout or paint. The glow is a
+   box-shadow rather than a blur filter for the same reason: painted once,
+   composited thereafter. */
+
+.hero-visual {
+  position: relative;
+  min-width: 0;
+  min-height: 460px;
   display: grid;
-  gap: var(--space-3);
+  place-items: center;
 }
 
-.hero-panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
+.hero-bloom {
+  position: absolute;
+  width: 42rem;
+  height: 42rem;
+  max-width: 130%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    var(--accent-soft) 0%,
+    var(--accent-subtle) 42%,
+    transparent 68%
+  );
 }
 
-.mini-doctor {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface-alt);
+.hero-ripple {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
 }
 
-.mini-doctor strong {
-  display: block;
-  font-size: var(--text-sm);
+.hero-ripple i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14rem;
+  height: 14rem;
+  margin: -7rem 0 0 -7rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  box-shadow:
+    0 0 22px var(--accent-soft),
+    inset 0 0 22px var(--accent-subtle);
+  opacity: 0;
+  animation: hero-ripple 8.5s cubic-bezier(0.17, 0.6, 0.3, 1) infinite;
+  will-change: transform, opacity;
 }
-.mini-doctor span {
-  font-size: var(--text-xs);
-  color: var(--text-soft);
+
+/* Deliberately uneven. Five rings on an even beat read as machinery. */
+.hero-ripple i:nth-child(1) {
+  animation-delay: 0s;
 }
-.mini-doctor .fee {
-  margin-inline-start: auto;
-  font-size: var(--text-sm);
-  font-weight: 650;
+.hero-ripple i:nth-child(2) {
+  animation-delay: 1.5s;
+}
+.hero-ripple i:nth-child(3) {
+  animation-delay: 3.3s;
+}
+.hero-ripple i:nth-child(4) {
+  animation-delay: 5s;
+}
+.hero-ripple i:nth-child(5) {
+  animation-delay: 6.9s;
+}
+
+@keyframes hero-ripple {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.34;
+  }
+  58% {
+    opacity: 0.11;
+  }
+  100% {
+    transform: scale(2.7);
+    opacity: 0;
+  }
+}
+
+/* Three nested elements so float, rotation and pointer parallax each own a
+   transform and cannot overwrite one another. */
+.hero-heart {
+  position: relative;
+  width: clamp(16rem, 30vw, 25rem);
+  pointer-events: none;
+  --px: 0deg;
+  --py: 0deg;
+  --tx: 0px;
+  --ty: 0px;
+  transform: translate3d(var(--tx), var(--ty), 0) rotateX(var(--py)) rotateY(var(--px));
+  transition: transform 500ms var(--ease);
+}
+
+.hero-heart-float {
+  animation: hero-float 7.5s ease-in-out infinite;
+}
+
+.hero-heart-turn {
+  animation: hero-turn 22s ease-in-out infinite;
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(-10px);
+  }
+  50% {
+    transform: translateY(12px);
+  }
+}
+
+@keyframes hero-turn {
+  0%,
+  100% {
+    transform: rotate(-2.6deg) scale(1);
+  }
+  50% {
+    transform: rotate(2.6deg) scale(1.022);
+  }
+}
+
+/* The visual shrinks before it is dropped: it is the page's one piece of
+   character, so it stays on a phone rather than disappearing. */
+@media (max-width: 900px) {
+  .hero-visual {
+    min-height: 22rem;
+  }
+  .hero-heart {
+    width: clamp(13rem, 44vw, 19rem);
+  }
+}
+
+@media (max-width: 620px) {
+  .hero-visual {
+    min-height: 17rem;
+  }
+  .hero-heart {
+    width: 12rem;
+  }
+  .hero-bloom {
+    width: 26rem;
+    height: 26rem;
+  }
+  /* Fewer rings where there is less room and less battery. */
+  .hero-ripple i:nth-child(4),
+  .hero-ripple i:nth-child(5) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ripple i {
+    animation: none;
+    opacity: 0.12;
+  }
+  .hero-ripple i:nth-child(1) {
+    transform: scale(0.85);
+  }
+  .hero-ripple i:nth-child(2) {
+    transform: scale(1.4);
+  }
+  .hero-ripple i:nth-child(3) {
+    transform: scale(1.95);
+  }
+  .hero-ripple i:nth-child(4),
+  .hero-ripple i:nth-child(5) {
+    display: none;
+  }
+  .hero-heart-float,
+  .hero-heart-turn {
+    animation: none;
+  }
+  .hero-heart {
+    transition: none;
+  }
 }
 
 @media (max-width: 900px) {
