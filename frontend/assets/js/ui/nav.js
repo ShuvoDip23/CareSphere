@@ -48,6 +48,19 @@ const SECTIONS = [
     ],
   },
   {
+    label: "Accommodation",
+    key: "nav.accommodation",
+    children: [
+      { href: "accommodation.html", label: "Clinic beds", key: "nav.clinicBeds" },
+      {
+        href: "my-bookings.html",
+        label: "My bookings",
+        key: "nav.myBookings",
+        roles: ["patient", "doctor", "provider", "admin"],
+      },
+    ],
+  },
+  {
     label: "Emergency",
     key: "nav.emergency",
     children: [

@@ -15,7 +15,8 @@ def register_cli(app: Flask) -> None:
         created = seed_demo_data()
         click.echo(
             "Seeded {specialties} specialties, {doctors} doctors, "
-            "{windows} availability windows, {donors} blood donors.".format(**created)
+            "{windows} availability windows, {donors} blood donors, "
+            "{clinics} clinics with {wards} ward types.".format(**created)
         )
 
     @app.cli.command("create-admin")

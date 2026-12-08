@@ -52,6 +52,15 @@ Serve `frontend/` on port 5500 (VS Code Live Server, or
 > Use `127.0.0.1` for both, not `localhost`. The browser treats them as
 > different sites, so mixing them silently drops the session cookie.
 
+### Clinic beds and demo payments
+
+Open **Accommodation → Clinic beds** to search clinics by date, room type, area and price,
+see live seat availability and the itemised cost, then book and pay. Payment is a
+**demonstration** checkout for bKash, Nagad, Rocket and bank transfer (OTP `123456`);
+no real money moves. **My bookings** shows holds, receipts and cancellations. Admins can
+change bed counts and prices from the same page. Details: [`docs/ACCOMMODATION.md`](docs/ACCOMMODATION.md).
+Run `flask --app wsgi db upgrade` and `flask --app wsgi seed` to get the new tables and demo clinics.
+
 ### Prescription intelligence
 
 Sign in with a patient account and open **Prescription**. OCR runs in the browser

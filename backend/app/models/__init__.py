@@ -4,6 +4,7 @@ Every model must be imported here so SQLAlchemy registers it and Flask-Migrate
 can autogenerate migrations for it. Add yours in the PR that introduces it.
 """
 
+from .accommodation import AccommodationBooking, AccommodationPayment, Clinic, Ward
 from .appointment import Appointment
 from .chat import ChatMessage, ChatSession
 from .doctor import Doctor, DoctorAvailability, Specialty
@@ -29,6 +30,10 @@ __all__ = [
     "MedicationReminder",
     "MedicationLog",
     "Notification",
+    "Clinic",
+    "Ward",
+    "AccommodationBooking",
+    "AccommodationPayment",
 ]
 
 # Week 6 - Shuvo  from .emergency import EmergencyProvider, EmergencyAlert
