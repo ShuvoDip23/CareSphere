@@ -41,7 +41,7 @@ async function load() {
             hour: "2-digit",
             minute: "2-digit",
           });
-          return `<div class="list-row" style="padding:1rem 0;border-bottom:1px solid var(--color-border)">
+          return `<div class="list-row" style="padding:1rem 0;border-bottom:1px solid var(--border)">
       <div><strong>${escapeHtml(r.medicine_name)}</strong> — ${escapeHtml(r.dosage)} <span class="badge">${time}</span>
       <p>${escapeHtml(r.instructions || r.frequency)} · <strong>${escapeHtml(entry.status)}</strong></p></div>
       ${
@@ -60,7 +60,7 @@ async function load() {
         .map(
           (
             r
-          ) => `<div class="list-row" style="padding:1rem 0;border-bottom:1px solid var(--color-border)">
+          ) => `<div class="list-row" style="padding:1rem 0;border-bottom:1px solid var(--border)">
     <div><strong>${escapeHtml(r.medicine_name)}</strong> — ${escapeHtml(r.dosage)}<p>${escapeHtml(r.frequency)} · ${r.times.map(escapeHtml).join(", ")} · ${r.start_date}${r.end_date ? " to " + r.end_date : ""}</p>
     <span class="badge">${r.active ? "Active" : "Paused"}</span></div>
     <div><button class="btn btn-secondary btn-sm" data-edit="${r.id}" data-name="${escapeHtml(r.medicine_name)}" data-dosage="${escapeHtml(r.dosage)}" data-frequency="${escapeHtml(r.frequency)}" data-times="${escapeHtml(r.times.join(", "))}" data-instructions="${escapeHtml(r.instructions || "")}">Edit</button>
