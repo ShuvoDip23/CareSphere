@@ -53,6 +53,16 @@ class ChatSession(db.Model):
     def is_complete(self) -> bool:
         return self.current_step == self.STEP_COMPLETE
 
+    @property
+    def has_conversation(self) -> bool:
+        """True once the patient has actually said something.
+
+        An assessment nobody typed into still holds the opening greeting, so
+        counting messages does not tell it apart from a real one. Only a user
+        turn means a conversation happened.
+        """
+        return any(message.sender == ChatMessage.SENDER_USER for message in self.messages)
+
     def first_symptom(self) -> str:
         """The opening complaint, used as a label in the history list."""
         return self.state.get("symptoms") or "New assessment"

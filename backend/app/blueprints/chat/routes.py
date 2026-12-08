@@ -114,20 +114,52 @@ def _ask(session: ChatSession, state: dict, reasoning: dict) -> ChatMessage:
 # ------------------------------------------------------------------- routes
 
 
+@chat_bp.get("/greeting")
+@login_required
+def greeting():
+    """The opening line, with nothing written to the database.
+
+    Opening the assistant page used to POST /sessions, which saved a row and a
+    greeting before the patient had typed a word - so every visit left behind
+    an "assessment" that was really an empty page view. The page now shows this
+    greeting locally, and the session is created by the first message.
+    """
+    return jsonify({"text": GREETING, "disclaimer": triage.DISCLAIMER})
+
+
 @chat_bp.post("/sessions")
 @login_required
 def start_session():
-    """Open a new assessment and return the greeting."""
+    """Open an assessment, handling its first message in the same request.
+
+    The message is accepted here rather than needing a second call, so there is
+    never a moment when a session exists with nothing in it - not even one that
+    a failed follow-up request could strand. A caller may still omit it; it
+    then owns the empty session it asked for.
+    """
     user = current_user()
+    body = request.get_json(silent=True) or {}
+    text = " ".join(str(body.get("message") or "").split())
+
+    if text and len(text) > MAX_MESSAGE_LENGTH:
+        return jsonify({"error": f"Please keep it under {MAX_MESSAGE_LENGTH} characters"}), 400
+
     session = ChatSession(user_id=user.id, public_id=str(uuid.uuid4()))
     session.state = {}
     db.session.add(session)
     db.session.flush()
 
     _add_bot(session, GREETING, ChatMessage.KIND_TEXT, {"disclaimer": triage.DISCLAIMER})
-    db.session.commit()
 
-    return jsonify(session.to_dict(include_messages=True)), 201
+    if not text:
+        db.session.commit()
+        return jsonify(session.to_dict(include_messages=True)), 201
+
+    message = _process_turn(session, text)
+    db.session.commit()
+    payload = session.to_dict(include_messages=True)
+    payload["message"] = message.to_dict()
+    return jsonify(payload), 201
 
 
 @chat_bp.post("/sessions/<public_id>/messages")
@@ -149,6 +181,17 @@ def send_message(public_id: str):
     if len(text) > MAX_MESSAGE_LENGTH:
         return jsonify({"error": f"Please keep it under {MAX_MESSAGE_LENGTH} characters"}), 400
 
+    message = _process_turn(session, text)
+    db.session.commit()
+    return jsonify({"session": session.to_dict(), "message": message.to_dict()}), 200
+
+
+def _process_turn(session: ChatSession, text: str) -> ChatMessage:
+    """One patient turn: record it, run the rules and the model, answer.
+
+    Shared by the first message (which arrives with the session) and every
+    later one, so the two paths cannot drift apart.
+    """
     db.session.add(
         ChatMessage(
             session=session, sender=ChatMessage.SENDER_USER, kind=ChatMessage.KIND_TEXT, text=text
@@ -183,12 +226,8 @@ def send_message(public_id: str):
         )
 
     if triage.decide_next_step(state, reasoning) == "ask":
-        message = _ask(session, state, reasoning)
-    else:
-        message = _complete(session, state, reasoning)
-
-    db.session.commit()
-    return jsonify({"session": session.to_dict(), "message": message.to_dict()}), 200
+        return _ask(session, state, reasoning)
+    return _complete(session, state, reasoning)
 
 
 @chat_bp.get("/sessions")
@@ -201,7 +240,10 @@ def list_sessions():
         .limit(HISTORY_LIMIT)
         .all()
     )
-    return jsonify([s.to_dict() for s in sessions])
+    # A session with no patient turn is a page view, not an assessment. None
+    # are created any more, but an older row must not keep showing up in
+    # somebody's history as "New assessment".
+    return jsonify([s.to_dict() for s in sessions if s.has_conversation])
 
 
 @chat_bp.get("/sessions/<public_id>")

@@ -7,6 +7,36 @@ from .extensions import db
 
 
 def register_cli(app: Flask) -> None:
+    @app.cli.command("prune-empty-assessments")
+    def prune_empty_assessments() -> None:
+        """Delete assessments nobody ever typed into.
+
+        Opening the assistant page used to create a session immediately, so a
+        patient who looked at the page and left still got a row in their
+        history labelled "New assessment". Sessions are now created by the
+        first message, but the rows already written need clearing out once.
+
+        An empty session holds the opening greeting and nothing else, so the
+        test is the absence of a USER message, not the absence of messages.
+        """
+        from .models.chat import ChatSession
+
+        sessions = ChatSession.query.all()
+        empty = [s for s in sessions if not s.has_conversation]
+
+        if not empty:
+            click.echo(f"Nothing to remove - all {len(sessions)} assessments have a conversation.")
+            return
+
+        for session in empty:
+            db.session.delete(session)
+        db.session.commit()
+
+        click.echo(
+            f"Removed {len(empty)} empty assessment(s); "
+            f"{len(sessions) - len(empty)} with a real conversation kept."
+        )
+
     @app.cli.command("seed")
     def seed_command():
         """Load demo specialties, doctors and consulting windows."""

@@ -179,14 +179,18 @@ function setBusy(busy) {
 
 /* ----------------------------------------------------------- networking */
 
+/* Opening the page shows the greeting and NOTHING is saved. The session is
+   created by the first message instead, so looking at this page and leaving
+   no longer deposits an empty "New assessment" in the patient's history. */
 async function newAssessment() {
   log().innerHTML = "";
   state.complete = false;
+  state.sessionId = null;
   setBusy(true);
   try {
-    const session = await getJson("/chat/sessions", { method: "POST" });
-    state.sessionId = session.id;
-    session.messages.forEach((m) => append(botBubble(m)));
+    const opening = await getJson("/chat/greeting");
+    append(botBubble({ sender: "bot", kind: "text", text: opening.text, data: opening }));
+    markActive(null);
     await loadHistory();
   } catch (error) {
     append(
@@ -230,10 +234,18 @@ async function send() {
   showTyping();
 
   try {
-    const response = await apiFetch(
-      `/chat/sessions/${encodeURIComponent(state.sessionId)}/messages`,
-      { method: "POST", body: JSON.stringify({ message: text }) }
-    );
+    /* The first message creates the session and is answered in the same
+       request, so a send that fails cannot leave an empty one behind. */
+    const response = state.sessionId
+      ? await apiFetch(`/chat/sessions/${encodeURIComponent(state.sessionId)}/messages`, {
+          method: "POST",
+          body: JSON.stringify({ message: text }),
+        })
+      : await apiFetch("/chat/sessions", {
+          method: "POST",
+          body: JSON.stringify({ message: text }),
+        });
+
     const body = await response.json().catch(() => ({}));
     hideTyping();
 
@@ -242,9 +254,16 @@ async function send() {
       return;
     }
 
+    const started = !state.sessionId;
+    const session = started ? body : body.session;
+    state.sessionId = session.id;
+
     append(botBubble(body.message));
-    state.complete = body.session.is_complete;
-    if (state.complete) await loadHistory();
+    state.complete = session.is_complete;
+
+    // The first turn is what puts this assessment into the history list.
+    if (started || state.complete) await loadHistory();
+    if (started) markActive(state.sessionId);
   } catch (error) {
     hideTyping();
     toast(error.message, "error");

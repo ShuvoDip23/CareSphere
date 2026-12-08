@@ -221,11 +221,90 @@ def test_unknown_session_returns_404(signed_in):
 
 
 def test_history_lists_and_deletes(signed_in, fake_llm):
+    """A session reaches the history once it has a patient turn in it.
+
+    This used to pass with a bare start() - which was the bug: opening the
+    page was enough to put "New assessment" in somebody's history.
+    """
+    fake_llm.extend([NORMALISED, reasoner()])
     public_id = start(signed_in)
+    signed_in.post(f"/api/chat/sessions/{public_id}/messages", json={"message": "my head hurts"})
     assert len(signed_in.get("/api/chat/sessions").get_json()) == 1
 
     assert signed_in.delete(f"/api/chat/sessions/{public_id}").status_code == 200
     assert signed_in.get("/api/chat/sessions").get_json() == []
+
+
+# ------------------------------------------------- assessments nobody began
+
+
+def test_the_greeting_saves_nothing(signed_in):
+    """Opening the page must not create an assessment.
+
+    Every visit used to POST /sessions, so looking at the assistant and
+    leaving deposited a row labelled "New assessment" with only the greeting
+    in it. The page now asks for the greeting instead.
+    """
+    before = ChatSession.query.count()
+
+    response = signed_in.get("/api/chat/greeting")
+    assert response.status_code == 200
+    assert response.get_json()["text"]
+
+    assert ChatSession.query.count() == before
+
+
+def test_an_untouched_session_stays_out_of_the_history(signed_in):
+    start(signed_in)
+    assert ChatSession.query.count() == 1, "the row exists..."
+    assert signed_in.get("/api/chat/sessions").get_json() == [], "...but is not an assessment"
+
+
+def test_the_first_message_creates_the_session_in_one_request(signed_in, fake_llm):
+    """No window in which an empty session can be stranded.
+
+    Creating the session and sending the first message separately means a
+    failure between the two leaves an empty row behind. One request cannot.
+    """
+    fake_llm.extend([NORMALISED, reasoner()])
+
+    response = signed_in.post("/api/chat/sessions", json={"message": "my head hurts"})
+    assert response.status_code == 201
+
+    body = response.get_json()
+    assert body["message"]["sender"] == "bot"
+    assert [m["sender"] for m in body["messages"]] == ["bot", "user", "bot"]
+
+    assert ChatSession.query.count() == 1
+    assert len(signed_in.get("/api/chat/sessions").get_json()) == 1
+
+
+def test_a_too_long_first_message_creates_nothing(signed_in):
+    response = signed_in.post("/api/chat/sessions", json={"message": "x" * 1001})
+    assert response.status_code == 400
+    assert ChatSession.query.count() == 0
+
+
+def test_pruning_removes_only_the_empty_ones(app, signed_in, fake_llm):
+    """The cleanup for rows the old behaviour already wrote."""
+    from app.cli import register_cli  # noqa: F401  (registered by create_app)
+
+    fake_llm.extend([NORMALISED, reasoner()])
+    real = start(signed_in)
+    signed_in.post(f"/api/chat/sessions/{real}/messages", json={"message": "my head hurts"})
+
+    start(signed_in)
+    start(signed_in)
+    assert ChatSession.query.count() == 3
+
+    runner = app.test_cli_runner()
+    result = runner.invoke(args=["prune-empty-assessments"])
+    assert result.exit_code == 0
+    assert "Removed 2" in result.output
+
+    remaining = ChatSession.query.all()
+    assert len(remaining) == 1
+    assert remaining[0].public_id == real
 
 
 def test_transcript_is_returned_in_order(signed_in, fake_llm):
