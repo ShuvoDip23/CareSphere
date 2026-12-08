@@ -29,7 +29,9 @@ def complete(messages: list[dict], temperature: float = 0.2, max_tokens: int = 7
     """
     api_key = current_app.config.get("OPENROUTER_API_KEY")
     if not api_key:
-        logger.info("OPENROUTER_API_KEY not set - using offline fallback")
+        # Warning, not info: the assistant silently degrading to offline
+        # guidance is exactly the failure that is hardest to notice.
+        logger.warning("OPENROUTER_API_KEY not set - using offline fallback")
         return None
 
     payload = {
@@ -70,5 +72,11 @@ def complete(messages: list[dict], temperature: float = 0.2, max_tokens: int = 7
 
     choices = body.get("choices") or []
     if not choices:
+        # OpenRouter answers 200 with an {"error": {...}} body for conditions
+        # like exhausted credits, a model that is unavailable, or a rejected
+        # key, so urlopen raises nothing and the two handlers above never run.
+        # An empty choices list is a real failure and must not pass silently:
+        # this was the one path that degraded the assistant with no evidence.
+        logger.warning("OpenRouter returned no choices: %s", body.get("error") or body)
         return None
     return (choices[0].get("message") or {}).get("content")
