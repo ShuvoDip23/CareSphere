@@ -7,6 +7,17 @@ the admin. ProductionConfig.init_app now refuses to start without real values.
 """
 
 import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# The class bodies below read os.environ as they are evaluated, so .env has to
+# be loaded before this module finishes importing. The Flask CLI loads it for
+# us, but gunicorn and a plain `python -c "import app"` do not - which meant
+# the application behaved differently depending on how it was started, and a
+# missing key degraded the assistant silently. The path is absolute so the
+# working directory does not matter either.
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 
 def _origins_from_env(default: str) -> list[str]:
