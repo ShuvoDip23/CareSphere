@@ -11,8 +11,10 @@
  * override the operating system in either direction, so all this has to do is
  * set the attribute.
  *
- * No attribute at all means "follow the operating system", which stays the
- * default until somebody actually picks a side.
+ * Dark is the brand, so no attribute means DARK - not "whatever the operating
+ * system prefers". A neutral app follows the OS; a product with a dark identity
+ * does not, or half its visitors never see the design that was made for them.
+ * Only the header control moves away from it, by setting data-theme="light".
  */
 (function () {
   "use strict";
@@ -31,7 +33,8 @@
   }
 
   function apply(choice) {
-    if (choice) root.setAttribute("data-theme", choice);
+    // Only "light" needs an attribute; dark is what the stylesheet already is.
+    if (choice === "light") root.setAttribute("data-theme", "light");
     else root.removeAttribute("data-theme");
   }
 
@@ -40,11 +43,9 @@
   /* A global, because a blocking classic script cannot export to the modules
      that need it. One namespace, two functions. */
   window.CareSphereTheme = {
-    /** The theme actually on screen, whether chosen or inherited from the OS. */
+    /** The theme actually on screen. Dark unless light was chosen. */
     isDark: function () {
-      var choice = root.getAttribute("data-theme");
-      if (choice) return choice === "dark";
-      return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      return root.getAttribute("data-theme") !== "light";
     },
 
     /** Flips away from whatever is on screen, and remembers it. */

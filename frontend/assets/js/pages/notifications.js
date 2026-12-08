@@ -14,7 +14,7 @@ async function load(showBrowserAlerts = false) {
         .map(
           (
             n
-          ) => `<article style="padding:1rem 0;border-bottom:1px solid var(--color-border);${n.read ? "opacity:.7" : ""}">
+          ) => `<article style="padding:1rem 0;border-bottom:1px solid var(--border);${n.read ? "opacity:.7" : ""}">
     <div class="section-head"><strong>${escapeHtml(n.title)}</strong><span class="badge">${n.read ? "Read" : "Unread"}</span></div>
     <p>${escapeHtml(n.message)}</p><small>${new Date(n.created_at).toLocaleString()}</small>
     <div style="margin-top:.5rem"><button class="btn btn-ghost btn-sm" data-read="${n.id}">Mark read</button>
