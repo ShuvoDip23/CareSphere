@@ -39,7 +39,7 @@ function card(b) {
     );
   }
   return `
-    <article class="booking-card${inactive ? " is-inactive" : ""}">
+    <article class="stay-card${inactive ? " is-inactive" : ""}">
       <div>
         <div class="booking-ref">${escapeHtml(b.reference)}</div>
         <h3>${escapeHtml(b.ward.name)} · ${escapeHtml(b.clinic.name)}</h3>
